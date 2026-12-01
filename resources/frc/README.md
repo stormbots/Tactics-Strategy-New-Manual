@@ -4,6 +4,14 @@ These PDFs are historical reference copies for Skyview Robotics. Consult the [of
 
 | Season | Game | Document type | Repository copy | Official source |
 | --- | --- | --- | --- | --- |
+| 2002 | ZONE ZEAL | Game Manual | [PDF](2002/2002-game-manual.pdf) | [FIRST archive][first-archive] |
+| 2003 | STACK ATTACK | Game Manual (two parts) | [Game](2003/2003-game-manual.pdf), [Arena](2003/2003-arena.pdf) | [FIRST archive][first-archive] |
+| 2004 | FIRST FRENZY: RAISING THE BAR | Game Manual (two parts) | [Game](2004/2004-game-manual.pdf), [Arena](2004/2004-arena.pdf) | [FIRST archive][first-archive] |
+| 2005 | TRIPLE PLAY | Game Manual (two parts) | [Game](2005/2005-game-manual.pdf), [Arena](2005/2005-arena.pdf) | [FIRST archive][first-archive] |
+| 2006 | AIM HIGH | Game Manual | [PDF](2006/2006-game-manual.pdf) | [FIRST archive][first-archive] |
+| 2007 | RACK ’N’ ROLL | Game Manual | [PDF](2007/2007-game-manual.pdf) | [FIRST archive][first-archive] |
+| 2008 | FIRST OVERDRIVE | Game Manual | [PDF](2008/2008-game-manual.pdf) | [FIRST archive][first-archive] |
+| 2009 | LUNACY | Game Manual | [PDF](2009/2009-game-manual.pdf) | [FIRST archive][first-archive] |
 | 2010 | BREAKAWAY | Game Manual | [PDF](2010/2010-game-manual.pdf) | [FIRST archive][first-archive] |
 | 2011 | LOGO MOTION | Game Manual | [PDF](2011/2011-game-manual.pdf) | [FIRST archive][first-archive] |
 | 2012 | REBOUND RUMBLE | Game Manual | [PDF](2012/2012-game-manual.pdf) | [FIRST archive][first-archive] |
