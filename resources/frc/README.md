@@ -10,4 +10,4 @@ These PDFs are historical reference copies for Skyview Robotics. Consult the [of
 | 2022 | RAPID REACT | Game Manual | [PDF](2022/2022FRCGameManual.pdf) | [FIRST archive][first-archive] |
 | 2024 | CRESCENDO | Field drawings | [PDF](2024/2024FieldDrawings.pdf) | [FIRST archive][first-archive] |
 
-[first-archive]: https://www.firstinspires.org/resources/library/frc/archived-game-documentation
+[first-archive]: https://www.firstinspires.org/resources/library/frc/archived-games
