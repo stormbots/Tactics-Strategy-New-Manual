@@ -30,4 +30,6 @@ Give Robot Design a practical sequence for the weekend:
 
 The standalone HTML should let each student filter or group candidates by feature family, add options, and adjust priorities on their own copy. On the projected copy, show the pack's starting recommendation alongside the student's proposed priority, with cited reasoning and conflicts visible. Support a configurable vote budget on individual copies and manual entry of the team's tallies on the projected copy. Show vote totals alongside the kickoff recommendations and feasibility checks. Export the selected concept and decision rationale so the weekend discussion can resume from that point.
 
+As the weekend progresses, repeat the vote with the current objectives and shortlist. Use the [dashboard’s goal-driven voting and feature cuts](kickoff-workflow.md#goal-driven-voting-and-feature-cuts) to see where votes support those objectives and what would break if a candidate were deferred. Record the reasons for cuts and keep earlier rounds available.
+
 Use the REBUILT rehearsal to check that students can recreate a real tradeoff from the board, compare at least two feasible concepts, and explain any priority they change. The [kickoff workflow brief](kickoff-workflow.md) defines the timing and the full handoff.
