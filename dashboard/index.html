@@ -63,12 +63,15 @@ summary{cursor:pointer;font-weight:700;min-height:44px;padding:.55rem 0}
 .chart-goal h4{margin:0;font-size:.92rem;overflow-wrap:anywhere}
 .goal-values{display:flex;justify-content:flex-end;gap:.45rem;font-size:.86rem}
 .chart-track{position:relative;height:.58rem;border-radius:4px;background:var(--track)}
+.results{--meter-low:#a02f31;--meter-mid:#b27d00;--meter-high:#246249}
+[data-theme="dark"] .results{--meter-low:#ff8588;--meter-mid:#f3cb55;--meter-high:#8bd9b0}
 .goal-meter{height:.8rem}
+.chart-swatch:not(.compare){background:linear-gradient(90deg,var(--meter-low),var(--meter-mid),var(--meter-high))}
 .goal-meter::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(to right,transparent 0,transparent calc(20% - 1px),var(--surface) calc(20% - 1px),var(--surface) 20%);pointer-events:none}
 .goal-meter.diverging::before{content:"";position:absolute;z-index:2;left:50%;height:100%;border-left:1px solid var(--text)}
 .chart-fill{position:absolute;inset-block:0;background:var(--progress);border-radius:3px}
 .chart-fill.compare{background:transparent;border:2px solid var(--progress)}
-.goal-meter .chart-fill{transition:left .16s ease-out,width .16s ease-out}
+.goal-meter .chart-fill{background:var(--meter-color,var(--meter-low));transition:left .16s ease-out,width .16s ease-out,background-color .16s ease-out}
 .goal-marker{position:absolute;z-index:3;inset-block:-2px;width:4px;background:var(--text);border:1px solid var(--surface);border-radius:2px;transform:translateX(-50%);transition:left .16s ease-out}
 .chart-note{margin-top:.18rem;font-size:.86rem}
 .cost-row + .cost-row{margin-top:.3rem}
@@ -77,7 +80,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;padding:.55rem 0}
 @media(max-width:760px){.results-grid{grid-template-columns:minmax(0,1fr)}.results-aside{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(max-width:480px){.chart-goal{grid-template-columns:minmax(0,1fr) auto;gap:.14rem .4rem}.chart-goal .goal-meter{grid-row:2;grid-column:1/-1}.chart-goal .goal-values{grid-row:1;grid-column:2}}
 @media(prefers-reduced-motion:reduce){.goal-meter .chart-fill,.goal-marker{transition:none}}
-@media(forced-colors:active){.chart-track{border:1px solid CanvasText}.chart-fill,.chart-swatch{forced-color-adjust:none;background:Highlight}.chart-fill.compare{background:Canvas;border-color:Highlight}.goal-marker,.chart-swatch.compare{forced-color-adjust:none;background:CanvasText;border-color:Canvas}}
+@media(forced-colors:active){.chart-track{border:1px solid CanvasText}.chart-fill,.goal-meter .chart-fill,.chart-swatch,.chart-swatch:not(.compare){forced-color-adjust:none;background:Highlight}.chart-fill.compare{background:Canvas;border-color:Highlight}.goal-marker,.chart-swatch.compare{forced-color-adjust:none;background:CanvasText;border-color:Canvas}}
 .draft-note{padding:0 0 1.4rem}
 .site-footer{padding:.8rem 0;background:var(--sidebar);border-top:1px solid var(--line);font-size:.86rem}
 dialog{max-width:min(42rem,100% - 1.5rem);width:100%;max-height:90vh;overflow:auto;color:var(--text);background:var(--surface);border:1px solid var(--control);border-radius:12px;padding:1rem}
@@ -169,7 +172,7 @@ dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{di
   <div id="status" class="sr" role="status"></div>
 </main>
 <footer class="site-footer">
-  <p class="wrap muted">This is a product of Skyview Robotics' Bureau of Tactics &amp; Strategy, Vancouver, Washington, USA | Version 00.002 | Last updated <time datetime="2026-12-01T14:00-08:00">12/01/2026 14:00</time></p>
+  <p class="wrap muted">This is a product of Skyview Robotics' Bureau of Tactics &amp; Strategy, Vancouver, Washington, USA | Version 00.003 | Last updated <time datetime="2026-12-01T14:05-08:00">12/01/2026 14:05</time></p>
 </footer>
 <dialog id="help-dialog" aria-labelledby="help-title">
   <h2 id="help-title" tabindex="-1" autofocus>How to use this</h2>
@@ -514,7 +517,15 @@ function renderCharts(active, other, compared) {
     label.textContent = goal.name;
     track.classList.toggle('diverging',centered);
     const [fill,marker] = track.children;
-    const activePosition = position(contribution(active,goal));
+    const activeValue = contribution(active,goal);
+    const activePosition = position(activeValue);
+    // Hue follows the positive magnitude; negative contributions stay red.
+    const level = Math.min(1,Math.max(0,activeValue / scale));
+    const from = level <= .5 ? 'low' : 'mid';
+    const to = level <= .5 ? 'mid' : 'high';
+    const mix = (level <= .5 ? 2 * level : 2 * level - 1) * 100;
+    fill.style.setProperty('--meter-color',
+      'color-mix(in srgb, var(--meter-' + from + '), var(--meter-' + to + ') ' + mix + '%)');
     fill.style.left = Math.min(zero,activePosition) + '%';
     fill.style.width = Math.abs(activePosition - zero) + '%';
     marker.hidden = !compared;
@@ -530,7 +541,7 @@ function renderCharts(active, other, compared) {
   });
   existing.forEach(row => row.remove());
   $('goal-scale').textContent = 'Common scale: ' + (centered ? '−' + scale + ' to ' : '0 to ') + scale +
-    ' weighted points. Fill: A. Marker: B when comparing.';
+    ' weighted points. Red, yellow, and green indicate low, midpoint, and high contributions. Fill: A. Marker: B.';
   const effort = $('effort-chart');
   const hourScale = Math.max(1,state.hours,...concepts.map(({result}) => result.hours));
   effort.replaceChildren(element('p','Budget: ' + state.hours + ' h.','muted chart-note'));

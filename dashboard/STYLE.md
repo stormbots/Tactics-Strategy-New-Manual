@@ -33,6 +33,18 @@ The colors come from the [Skyview installer stylesheet](https://github.com/storm
 - Keep the compact Skyview Robotics header, the concept controls above the workspace, and the three panels in reading order: Design goals, Feature shortlist, Concept review. The content is capped at `1380px`. At `1100px` and below, move Concept review below the first two panels. At `680px` and below, stack all panels in one column.
 - Reuse the existing outlined panels with `12px` corners, approximately `1rem` padding and gaps, `7px` control corners, and compact text labels for priorities. Keep primary actions visually distinct and use the existing notice and warning treatments.
 
+## Live contribution meters
+
+Use one compact segmented track per goal. The fill shows the active concept’s weighted contribution, and a tick marks the comparison concept. Both share a labeled scale. Retain the exact values and concept labels alongside each meter so color remains optional for reading results.
+
+| CSS variable | Meaning | Light | Dark |
+| --- | --- | --- | --- |
+| `--meter-low` | Low or negative contribution | `#a02f31` | `#ff8588` |
+| `--meter-mid` | Midpoint contribution | `#b27d00` | `#f3cb55` |
+| `--meter-high` | High contribution | `#246249` | `#8bd9b0` |
+
+Blend from red to yellow through the lower half of the positive scale and from yellow to green through the upper half. Negative contributions extend left of zero and use red. The colors describe magnitude. Use separate feasibility messages for constraints and warnings. Honor reduced motion and use system colors for the meters in forced-colors mode.
+
 ## Accessibility
 
 Preserve the WCAG 2.2 AA target across both themes. Keep the skip link, meaningful headings, labeled native controls, visible keyboard focus, and appropriate status announcements. Use the `3px` focus outline with `3px` offset and the existing `44px` minimum height for buttons and standard fields. Communicate priority, selection, warnings, and results with text or another noncolor cue. Preserve forced-colors support and single-column reflow at `320px`. Keep dialogs keyboard operable and return focus to a useful control after dismissal.
