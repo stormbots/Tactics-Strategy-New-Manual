@@ -18,6 +18,8 @@ Keep kickoff recommendations and rule claims distinct. FIRST's current manual, a
 
 ## Feature catalog and priorities
 
+Use the [Robot Design whiteboard process](robot-feature-prioritization.md) to carry kickoff recommendations into the weekend discussion and capture student decisions.
+
 Give each entry a stable ID and identify whether it is a capability, measurable attribute, or implementation option. For example, reliable scoring in traffic is a capability, usable storage is an attribute, and a fixed angle shooter is an implementation option. Cover mobility and field access, game piece acquisition and handling, scoring, autonomous, endgame, controls, packaging, durability, serviceability, and driver usability. Include plausible alternatives and explain exclusions.
 
 For each entry, record the team, proposed role and season scenario, priority and rationale, relevant manual citations or assumptions, measurable acceptance criterion when applicable, dependencies and conflicts, rough effort and packaging costs, and what evidence would change its priority. Keep FIRST compliance requirements visible as hard constraints. Give 2811 and 9567 separate priorities wherever their goals or resources differ.
