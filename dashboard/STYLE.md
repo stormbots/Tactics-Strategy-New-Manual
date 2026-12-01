@@ -2,7 +2,7 @@
 
 The approved REBUILT draft in [index.html](index.html) sets the visual baseline for future seasons and revisions of this page. Use its semantic CSS variables and component styles when adding content or controls. The dashboard remains a single HTML file with its stylesheet embedded so students can use it offline. Keep this reference and the inline CSS in sync when an approved style change is made.
 
-The colors come from the [Skyview installer stylesheet](https://github.com/stormbots/tactics-strategy-dev-environments/blob/a31c94b347b93869e86736e69cb3de3e21e7cce7/installer/src/style.css). The dashboard starts in light mode and offers a dark mode toggle. Apply colors by role so both themes work with the same component markup.
+The colors come from the [Skyview installer stylesheet](https://github.com/stormbots/tactics-strategy-dev-environments/blob/a31c94b347b93869e86736e69cb3de3e21e7cce7/installer/src/style.css). The dashboard follows the browser’s preferred color scheme before the first paint and responds to preference changes. The dark theme toggle overrides that preference for the current page load. Apply colors by role so both themes work with the same component markup.
 
 | CSS variable | Role | Light | Dark |
 | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ The colors come from the [Skyview installer stylesheet](https://github.com/storm
 
 ## Live contribution meters
 
-Use one compact segmented track per goal. The fill shows the active concept’s weighted contribution, and a tick marks the comparison concept. Both share a labeled scale. Retain the exact values and concept labels alongside each meter so color remains optional for reading results.
+Use one compact segmented track per goal. The fill shows the active concept’s weighted contribution, and a tick marks the comparison concept. Automatically compare Early season and Late season using a shared scale. Retain the exact values and concept labels alongside each meter so color remains optional for reading results.
 
 | CSS variable | Meaning | Light | Dark |
 | --- | --- | --- | --- |

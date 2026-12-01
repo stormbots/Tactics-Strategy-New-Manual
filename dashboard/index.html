@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robot Design Dashboard · Skyview Robotics</title>
+<script>
+const deviceTheme = window.matchMedia('(prefers-color-scheme: dark)');
+document.documentElement.dataset.theme = deviceTheme.matches ? 'dark' : 'light';
+</script>
 <style>
 /* Approved dashboard style: see STYLE.md. Palette from the Skyview installer at a31c94b. */
 :root{color-scheme:light;--text:#172b4d;--canvas:#f4f6f8;--surface:#ffffff;--sidebar:#eaf0f5;--muted:#4b5f76;--line:#d6dfe7;--control:#74859a;--selected:#d9e3ee;--subtle:#edf2f7;--link:#234f7c;--focus:#1476bd;--primary:#172b4d;--primary-text:#ffffff;--success:#246249;--warning:#8e501e;--warning-surface:#fff7ef;--progress:#274e75;--track:#d3dde8;--notice:#eaf2fa}
@@ -51,10 +55,14 @@ summary{cursor:pointer;font-weight:700;min-height:44px;padding:.55rem 0}
 .good{color:var(--success)}
 #allocation ol,#issues ul{margin:.35rem 0;padding-left:1.25rem}
 .alloc-note{display:block;margin-bottom:.45rem}
-.results{margin-bottom:1.1rem}
-.results .panel-head,.results .pad{padding:.65rem 1rem}
+html{scroll-padding-top:calc(var(--results-height,0px) + .5rem)}
+.results{position:sticky;top:0;z-index:3;margin-bottom:1.1rem}
+.results > summary{padding:.65rem 1rem;background:var(--sidebar);border-radius:11px}
+.results[open] > summary{border-bottom:1px solid var(--line);border-radius:11px 11px 0 0}
+.results > summary h2{display:inline;font-size:1.25rem}
+.results-content{max-height:calc(46vh - 44px);max-height:calc(46dvh - 44px);min-height:2.75rem;overflow:auto;scroll-padding:.4rem}
+.results .pad{padding:.65rem 1rem}
 .results-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(225px,1fr);gap:.65rem 1rem}
-.results-aside{display:grid;align-content:start;gap:.45rem}
 .chart-legend{list-style:none;margin:.2rem 0 .35rem;padding:0;font-size:.86rem;gap:.2rem .9rem}
 .chart-legend li{display:flex;align-items:center;gap:.35rem;overflow-wrap:anywhere;min-width:0}
 .chart-swatch{display:inline-block;flex:none;width:.9rem;height:.55rem;background:var(--progress);border-radius:2px}
@@ -77,7 +85,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;padding:.55rem 0}
 .cost-row + .cost-row{margin-top:.3rem}
 .cost-row .chart-track{margin-top:.2rem}
 .budget-mark{position:absolute;top:-2px;bottom:-2px;border-left:2px solid var(--text)}
-@media(max-width:760px){.results-grid{grid-template-columns:minmax(0,1fr)}.results-aside{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(max-width:760px){.results-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.chart-goal{grid-template-columns:minmax(0,1fr) auto;gap:.14rem .4rem}.chart-goal .goal-meter{grid-row:2;grid-column:1/-1}.chart-goal .goal-values{grid-row:1;grid-column:2}}
 @media(prefers-reduced-motion:reduce){.goal-meter .chart-fill,.goal-marker{transition:none}}
 @media(forced-colors:active){.chart-track{border:1px solid CanvasText}.chart-fill,.goal-meter .chart-fill,.chart-swatch,.chart-swatch:not(.compare){forced-color-adjust:none;background:Highlight}.chart-fill.compare{background:Canvas;border-color:Highlight}.goal-marker,.chart-swatch.compare{forced-color-adjust:none;background:CanvasText;border-color:Canvas}}
@@ -105,28 +113,23 @@ dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{di
     <p class="muted">2026 REBUILT · Compare concepts and budget your votes</p>
     <div class="row setup">
       <div class="field"><label for="team">Team profile</label><select id="team"><option value="2811">2811 · StormBots</option><option value="9567">9567 · StormBreakers</option></select></div>
-      <div class="field"><label for="concept">Concept</label><select id="concept"></select><button id="duplicate" type="button">Copy concept</button></div>
+      <div class="field"><label for="concept">Concept</label><select id="concept"></select></div>
       <div class="field"><label for="hours">Build budget (hours)</label><input id="hours" type="number" min="0" max="10000" step="1"></div>
     </div>
   </section>
-  <section class="panel results" aria-labelledby="results-title">
-    <div class="panel-head row">
-      <h2 id="results-title" class="grow">Live design results</h2>
-      <div class="field"><label for="compare">Compare with</label><select id="compare"></select></div>
-    </div>
-    <div class="pad results-grid">
-      <section aria-labelledby="goal-chart-title">
-        <h3 id="goal-chart-title">Contribution to weighted score</h3>
-        <ul id="goal-legend" class="row chart-legend"></ul>
-        <div id="goal-chart"></div>
-        <p id="goal-scale" class="muted chart-note"></p>
-      </section>
-      <div class="results-aside">
+  <details id="live-results" class="panel results" open>
+    <summary><h2 id="results-title">Live design results</h2></summary>
+    <div class="results-content" role="region" aria-labelledby="results-title" tabindex="0">
+      <div class="pad results-grid">
+        <section aria-labelledby="goal-chart-title">
+          <h3 id="goal-chart-title">Contribution to weighted score</h3>
+          <ul id="goal-legend" class="row chart-legend"></ul>
+          <div id="goal-chart"></div>
+        </section>
         <section class="tile" aria-labelledby="effort-title"><h3 id="effort-title">Build effort</h3><div id="effort-chart"></div></section>
-        <section class="tile" aria-labelledby="vote-chart-title"><h3 id="vote-chart-title">Personal vote budget</h3><div id="vote-chart"></div></section>
       </div>
     </div>
-  </section>
+  </details>
   <details class="facts">
     <summary>REBUILT rules used in this draft</summary>
     <ul>
@@ -147,8 +150,9 @@ dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{di
         <div class="stack subhead">
           <h3 id="round-heading">Voting round 1</h3>
           <div class="field"><label for="budget">My votes this round</label><input id="budget" type="number" min="0" max="100" step="1" aria-describedby="budget-help"></div>
-          <small id="budget-help">Leave blank until the round’s budget is announced.</small>
+          <small id="budget-help">Enter the announced budget to see suggestions below.</small>
           <div class="field"><label for="cap">Max per item</label><input id="cap" type="number" min="1" max="100" step="1"></div>
+          <div class="stack tile"><h3>Recommended votes</h3><p id="vote-summary"></p><div id="allocation"></div><button id="apply" class="primary" type="button">Apply suggestions</button><button id="clear" type="button">Clear my votes</button><details><summary>How votes are recommended</summary><p>For each open vote, the dashboard looks at the added goal value of a feature and its missing prerequisites per build hour. It considers the remaining budget, conflicts, goal floors, and overlap. Additional votes for the same item receive less recommendation weight. Goal points and build hours are editable estimates.</p></details></div>
           <small>Enter team totals for this round through each feature’s Edit button.</small>
           <button id="next-round" type="button">Start next round</button>
           <details id="round-history" hidden><summary>Past voting rounds</summary><div id="round-results" class="stack"></div></details>
@@ -161,10 +165,9 @@ dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{di
       <div id="features"></div>
     </section>
     <section class="panel analysis" aria-labelledby="review-title">
-      <div class="panel-head"><h2 id="review-title">Concept review</h2><p class="muted">Constraints and voting guidance for the current concept.</p></div>
+      <div class="panel-head"><h2 id="review-title">Concept review</h2><p class="muted">Constraints for the current concept.</p></div>
       <div class="pad stack">
         <div id="issues"></div>
-        <div class="stack"><h3>Recommended votes</h3><p id="vote-summary"></p><div id="allocation"></div><button id="apply" class="primary" type="button">Apply suggestions</button><button id="clear" type="button">Clear my votes</button><details><summary>How votes are recommended</summary><p>For each open vote, the dashboard looks at the added goal value of a feature and its missing prerequisites per build hour. It considers the remaining budget, conflicts, goal floors, and overlap. Additional votes for the same item receive less recommendation weight. Goal points and build hours are editable estimates.</p></details></div>
       </div>
     </section>
   </div>
@@ -172,15 +175,15 @@ dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{di
   <div id="status" class="sr" role="status"></div>
 </main>
 <footer class="site-footer">
-  <p class="wrap muted">This is a product of Skyview Robotics' Bureau of Tactics &amp; Strategy, Vancouver, Washington, USA | Version 00.003 | Last updated <time datetime="2026-12-01T14:05-08:00">12/01/2026 14:05</time></p>
+  <p class="wrap muted">This is a product of Skyview Robotics' Bureau of Tactics &amp; Strategy, Vancouver, Washington, USA | Version 00.011 | Last updated <time datetime="2026-12-01T14:42-08:00">12/01/2026 14:42</time></p>
 </footer>
 <dialog id="help-dialog" aria-labelledby="help-title">
   <h2 id="help-title" tabindex="-1" autofocus>How to use this</h2>
   <div class="dialog-body stack">
     <p>Use the dashboard to compare robot ideas and decide where to spend your votes.</p>
     <ol class="help-steps">
-      <li><strong>Choose your team and concept.</strong> Select 2811 or 9567. Pick a starting concept or use <strong>Copy concept</strong> to try your own. Use <strong>Compare with</strong> to see a second concept.</li>
-      <li><strong>Set your goals.</strong> Give the goals you care about more weight. For example, raise scoring output if your concept needs to score consistently. The bars show how much each goal adds to your score. The tick shows the comparison concept.</li>
+      <li><strong>Choose your team and concept.</strong> Select 2811 or 9567. Choose <strong>Early season</strong> or <strong>Late season</strong> to edit that concept. The charts automatically compare it with the other one.</li>
+      <li><strong>Set your goals.</strong> Give the goals you care about more weight. For example, raise scoring output if your concept needs to score consistently. The bars show how much each goal adds to your score. The tick shows the comparison concept. Select <strong>Live design results</strong> to collapse or reopen the charts while you work.</li>
       <li><strong>Try features.</strong> Use <strong>Include</strong> to add a feature and its prerequisites. Use <strong>Edit</strong> to review or change its estimates. Before you <strong>Defer</strong> a feature, check what you gain in build time and what goals or other features could be affected.</li>
       <li><strong>Spend your votes.</strong> When the round’s budget is announced, enter it under <strong>My votes this round</strong>. Use <strong>Vote</strong> on individual features or <strong>Apply suggestions</strong> to use the recommended allocation. Votes record your priorities. Including a feature is what changes the concept’s score.</li>
       <li><strong>Start the next round.</strong> Enter any team tallies through each feature’s <strong>Edit</strong> button. <strong>Start next round</strong> saves the previous votes and tallies and opens a fresh ballot with the current shortlist.</li>
@@ -212,43 +215,53 @@ const button = (label, action) => {
   node.addEventListener('click', action);
   return node;
 };
+const seasonConceptNames = ['Early season', 'Late season'];
 const priorities = ['Must', 'Should', 'Could', 'Won’t'];
 const seed = [
-  ['intake','Ground FUEL intake','Intake','Must',10,[12,3,0,2,1],[],[],'Reliable floor pickup starts the scoring cycle. Measure capture and jam recovery in traffic.','§5.4; §6.5'],
-  ['buffer','Usable FUEL buffer','Storage','Should',8,[12,-2,-1,-1,0],['intake'],[],'Test how much FUEL can actually be filled and cleared during an active window.','§6.4.1'],
-  ['large','Expanded FUEL buffer','Storage','Could',11,[10,-3,-2,-1,-2],['buffer'],[],'More storage can help burst scoring if feed rate and packaging allow it.','§6.4.1'],
-  ['feed','Reliable FUEL feed','Scoring','Must',9,[12,1,0,1,4],['intake'],[],'Repeated delivery and jam recovery matter more than an isolated successful shot.','Table 6-4'],
-  ['close','Close-range launcher','Scoring','Should',12,[15,0,0,2,3],['feed'],['turret'],'Simple candidate for repeatable scoring. Check contested approach and shot accuracy.','G407; Table 6-4'],
-  ['turret','Aimed mid-range launcher','Scoring','Could',18,[20,-1,0,5,-2],['feed'],['close'],'Alternative to the close launcher in this concept. Test integration time and delivered rate.','G407; Table 6-4'],
-  ['trench','Trench clearance','Mobility','Should',8,[2,8,11,6,0],[],[],'A second route can shorten cycles or avoid defense. Measure loaded clearance and packaging cost.','§5.6'],
-  ['bump','Stable bump crossing','Mobility','Should',7,[1,6,9,4,4],[],[],'Preserve route access when the trench is blocked. Test braking and loaded stability.','§5.5'],
-  ['drive','Controllable acceleration','Mobility','Must',10,[1,12,13,5,5],[],[],'Measure controllability with a full load and simulate defensive traffic.','§§5.5–5.6'],
-  ['auto','Repeatable AUTO FUEL routine','Autonomous','Should',9,[10,0,0,0,4],['feed','intake'],[],'AUTO FUEL affects first shift HUB order. Confirm the route with partners.','§6.4.1; Table 6-4'],
-  ['climb','Reliable LEVEL 1 climb','Climb','Could',11,[7,0,0,0,-1],[],[],'Compare climb points and opportunity cost during shared endgame scoring.','Table 6-4'],
-  ['high','LEVEL 2 or 3 climb','Climb','Could',17,[9,-1,0,0,-4],['climb'],[],'Check climb time, reliability, and alliance TRAVERSAL potential.','Tables 6-4, 6-5'],
-  ['shift','HUB shift cues for drivers','Controls','Should',3,[5,0,2,2,6],[],[],'Signal when to stage, score, or reposition. Confirm cues in drive practice.','§6.4.1'],
-  ['defend','Legal lane pressure and recovery','Gameplay','Could',6,[0,0,4,14,3],['drive'],[],'Practice pressure that preserves partner routes and avoids fouls.','§7.4.4'],
-  ['pass','Situational FUEL passing','Gameplay','Could',6,[4,0,0,2,0],['intake'],[],'Measure partner conversion and compare with self-scoring or defense.','G407–G408'],
-  ['repair','Fast access to wear items','Serviceability','Should',5,[0,0,0,0,14],[],[],'Time common between-match repairs and ensure access with the robot fully assembled.','Team assumption'],
-  ['far','Dedicated long-range shooter','Scoring','Won’t',20,[6,0,0,3,-5],['feed'],['close'],'Defer a specialized scoring option until a dependable baseline is demonstrated.','Team assumption']
+  ['intake','Ground FUEL intake','Intake','Must',10,[12,3,0,2,1],[],[],'Reliable floor pickup starts the scoring cycle. Measure capture and jam recovery in traffic.','p. 43 (FUEL staging and preload)'],
+  ['buffer','Usable FUEL buffer','Storage','Should',8,[12,-2,-1,-1,0],['intake'],[],'Test how much FUEL can actually be filled and cleared during an active window.','pp. 44–45 (§6.4.1, HUB activation windows)'],
+  ['large','Expanded FUEL buffer','Storage','Could',11,[10,-3,-2,-1,-2],['buffer'],[],'More storage can help burst scoring if feed rate and packaging allow it.','pp. 44–45 (§6.4.1, HUB activation windows)'],
+  ['feed','Reliable FUEL feed','Scoring','Must',9,[12,1,0,1,4],['intake'],[],'Repeated delivery and jam recovery matter more than an isolated successful shot.','pp. 46–47 (§6.5, FUEL assessment and scoring)'],
+  ['close','Close-range launcher','Scoring','Should',12,[15,0,0,2,3],['feed'],['turret'],'Simple candidate for repeatable scoring. Check contested approach and shot accuracy.','pp. 47, 65 (Table 6-4 and G407, FUEL scoring and launch zone)'],
+  ['turret','Aimed mid-range launcher','Scoring','Could',18,[20,-1,0,5,-2],['feed'],['close'],'Alternative to the close launcher in this concept. Test integration time and delivered rate.','pp. 47, 65 (Table 6-4 and G407, FUEL scoring and launch zone)'],
+  ['trench','Trench clearance','Mobility','Should',8,[2,8,11,6,0],[],[],'A second route can shorten cycles or avoid defense. Measure loaded clearance and packaging cost.','p. 25 (§5.6, TRENCH clearance)'],
+  ['bump','Stable bump crossing','Mobility','Should',7,[1,6,9,4,4],[],[],'Preserve route access when the trench is blocked. Test braking and loaded stability.','p. 25 (§5.5, BUMP dimensions)'],
+  ['drive','Controllable acceleration','Mobility','Must',10,[1,12,13,5,5],[],[],'Measure controllability with a full load and simulate defensive traffic.','p. 25 (§§5.5–5.6, BUMP and TRENCH routes)'],
+  ['auto','Repeatable AUTO FUEL routine','Autonomous','Should',9,[10,0,0,0,4],['feed','intake'],[],'AUTO FUEL affects first shift HUB order. Confirm the route with partners.','pp. 43–45, 47 (AUTO setup, HUB order, and Table 6-4)'],
+  ['climb','Reliable LEVEL 1 climb','Climb','Could',11,[7,0,0,0,-1],[],[],'Compare climb points and opportunity cost during shared endgame scoring.','pp. 46–47 (§6.5 and Table 6-4, TOWER scoring)'],
+  ['high','LEVEL 2 or 3 climb','Climb','Could',17,[9,-1,0,0,-4],['climb'],[],'Check climb time, reliability, and alliance TRAVERSAL potential.','pp. 46–48 (§6.5 and Tables 6-4 and 6-5, TOWER levels and TRAVERSAL)'],
+  ['shift','HUB shift cues for drivers','Controls','Should',3,[5,0,2,2,6],[],[],'Signal when to stage, score, or reposition. Confirm cues in drive practice.','pp. 24, 44–45 (Table 5-3 and §6.4.1, HUB lights and FMS game data)'],
+  ['defend','Legal lane pressure and recovery','Gameplay','Could',6,[0,0,4,14,3],['drive'],[],'Practice pressure that preserves partner routes and avoids fouls.','pp. 69–73 (§7.4.4, opponent interaction rules)'],
+  ['pass','Situational FUEL passing','Gameplay','Could',6,[4,0,0,2,0],['intake'],[],'Measure partner conversion and compare with self-scoring or defense.','p. 65 (G407–G408, launch zone and HUB-discharge restrictions)'],
+  ['repair','Fast access to wear items','Serviceability','Should',5,[0,0,0,0,14],[],[],'Time common between-match repairs and ensure access with the robot fully assembled.','pp. 116–117 (I104, inspection after changes and exceptions)'],
+  ['far','Dedicated long-range shooter','Scoring','Won’t',20,[6,0,0,3,-5],['feed'],['close'],'Defer a specialized scoring option until a dependable baseline is demonstrated.','pp. 47, 65 (Table 6-4 and G407, FUEL scoring and launch zone)']
 ];
+
+const humanOrigins = ['Student', 'Mentor'];
+const featureOrigins = [...humanOrigins, 'Codex', 'Unspecified'];
+const seedReferences = new Map(seed.map(([id,,,,,,,,,cite]) => [id,cite]));
+const manualContext = cite => 'Game context: 2026 REBUILT Game Manual (TU22), ' + cite + '.';
+function citedRationale(reason,cite) {
+  const reference = manualContext(cite);
+  return reason.includes(reference) ? reason : [reason,reference].filter(Boolean).join('\n\n');
+}
 
 function initialState(team) {
   const senior = team === '2811';
   const goals = ['Scoring output','Speed','Maneuverability','Defense resilience','Reliability']
     .map((name, index) => ({id:'g' + index, name, weight:(senior ? [9,5,6,7,8] : [7,4,5,5,10])[index], floor:0}));
   const features = seed.map(([id,name,family,priority,hours,values,requires,conflicts,reason,cite]) => ({
-    id,name,family,priority,hours,requires:[...requires],conflicts:[...conflicts],reason,cite,
+    id,name,family,priority,hours,requires:[...requires],conflicts:[...conflicts],
+    origin:'Codex',reason:citedRationale(reason,cite),cite,
     impacts:Object.fromEntries(goals.map((goal, index) => [goal.id,values[index]])), deferred:false,tally:0
   }));
   return {version:2,team,budget:null,cap:2,rounds:[],hours:senior ? 83 : 64,goals,features,active:0, votes:{},
     concepts:[
-      {name:'Early event baseline',ids:senior ? ['intake','feed','close','drive','bump','shift'] : ['intake','feed','close','drive','repair']},
-      {name:'Later event upgrade',ids:senior ? ['intake','buffer','feed','close','drive','bump','shift','trench','auto'] : ['intake','feed','close','drive','repair','buffer','shift']}
+      {name:seasonConceptNames[0],ids:senior ? ['intake','feed','close','drive','bump','shift'] : ['intake','feed','close','drive','repair']},
+      {name:seasonConceptNames[1],ids:senior ? ['intake','buffer','feed','close','drive','bump','shift','trench','auto'] : ['intake','feed','close','drive','repair','buffer','shift']}
     ], history:[]};
 }
 let state = initialState('2811');
-let comparison = '';
 const savedTeams = new Map();
 const current = () => state.concepts[state.active];
 const feature = id => state.features.find(item => item.id === id);
@@ -411,8 +424,11 @@ function renderFeatures() {
     const head = element('div',undefined,'row');
     const title = element('h3',item.name,'grow');
     head.append(title,element('span',item.priority,'tag ' + (item.priority === 'Must' ? 'must' : '')));
-    const details = element('p',item.reason,'muted');
-    const facts = [item.family,item.hours + ' h',item.cite];
+    const origin = 'Added by: ' + (item.origin === 'Codex' ? 'Codex (dashboard generation)' : item.origin);
+    const reference = item.origin === 'Codex' ? seedReferences.get(item.id) : undefined;
+    const summary = reference ? item.reason.replace(manualContext(reference),'').trim() : item.reason;
+    const details = element('p',summary,'muted');
+    const facts = [origin,item.family,item.hours + ' h',item.cite];
     const kickoffPriority = seed.find(([id]) => id === item.id)?.[3];
     if (kickoffPriority && kickoffPriority !== item.priority) facts.push('Kickoff priority: ' + kickoffPriority);
     if (item.requires.length) facts.push('Needs: ' + item.requires.map(nameOf).join(', '));
@@ -444,15 +460,17 @@ function renderFeatures() {
     });
     defer.id = 'defer-' + item.id;
     defer.setAttribute('aria-label',(item.deferred ? 'Restore ' : 'Defer ') + item.name);
-    const vote = button('Vote (' + (state.votes[item.id] ?? 0) + ')',() => {
+    const vote = button('',() => {
       state.votes[item.id] = (state.votes[item.id] ?? 0) + 1;
-      renderAll(); focusFeature(item.id,$('vote-' + item.id)?.disabled ? 'edit' : 'vote');
+      renderFeatures();
+      renderReview();
+      focusFeature(item.id,$('vote-' + item.id)?.disabled ? 'edit' : 'vote');
       announce(totalVotes() + ' of ' + state.budget + ' votes spent.');
     });
     vote.id = 'vote-' + item.id;
     updateVoteButton(vote,item);
     controls.append(include,edit,defer,vote);
-    card.append(head, details, element('small',facts.filter(Boolean).join(' · ')),controls);
+    card.append(head,details,element('small',facts.filter(Boolean).join(' · ')),controls);
     shortlist.append(card);
   }
 }
@@ -540,8 +558,6 @@ function renderCharts(active, other, compared) {
     }));
   });
   existing.forEach(row => row.remove());
-  $('goal-scale').textContent = 'Common scale: ' + (centered ? '−' + scale + ' to ' : '0 to ') + scale +
-    ' weighted points. Red, yellow, and green indicate low, midpoint, and high contributions. Fill: A. Marker: B.';
   const effort = $('effort-chart');
   const hourScale = Math.max(1,state.hours,...concepts.map(({result}) => result.hours));
   effort.replaceChildren(element('p','Budget: ' + state.hours + ' h.','muted chart-note'));
@@ -553,16 +569,11 @@ function renderCharts(active, other, compared) {
       chartTrack(result.hours,hourScale,{comparison:key === 'B',budget:state.hours}));
     effort.append(row);
   }
-  const votes = totalVotes();
-  const budgetSummary = state.budget === null ? 'Budget pending' :
-    votes + ' spent · ' + (state.budget - votes) + ' left of ' + state.budget;
-  $('vote-chart').replaceChildren(element('p','Round ' + roundNumber() + ' · ' + budgetSummary,'chart-note'));
-  if (state.budget !== null) $('vote-chart').append(chartTrack(votes,Math.max(1,state.budget)));
 }
 
 function renderReview() {
   const active = evaluate(current().ids);
-  const other = comparison === '' ? null : state.concepts[+comparison];
+  const other = state.concepts[1 - state.active];
   const compared = other ? evaluate(other.ids) : null;
   renderCharts(active, other, compared);
   const issues = $('issues');
@@ -590,16 +601,18 @@ function renderReview() {
       list.append(row);
     }
     allocation.append(list);
-  } else if (state.budget !== null) allocation.append(element('p',totalVotes() >= state.budget ? 'Your budget is allocated.' : 'No additional eligible recommendations.','muted'));
+    const suggested = [...recommendations.values()].reduce((sum,option) => sum + option.count,0);
+    if (suggested < state.budget - totalVotes()) {
+      allocation.append(element('p','Some votes are still open. Other features do not meet the current goals, build limits, or voting rules.','muted'));
+    }
+  } else if (state.budget !== null) {
+    const message = state.budget === 0 ? 'Enter a positive budget to get suggestions.' :
+      totalVotes() >= state.budget ? 'All votes are allocated. Clear or edit votes to see new suggestions.' :
+      'No feature qualifies under the current goals, build limits, and voting rules.';
+    allocation.append(element('p',message,'muted'));
+  }
   $('apply').disabled = !recommendations.size;
   $('clear').disabled = !totalVotes();
-}
-function renderComparisonOptions() {
-  const options = state.concepts.map((concept,index) => ({concept,index})).filter(({index}) => index !== state.active);
-  if (!options.some(({index}) => String(index) === comparison)) comparison = options.length ? String(options[0].index) : '';
-  $('compare').replaceChildren(...options.map(({concept,index}) => new Option(concept.name,index)));
-  $('compare').disabled = !options.length;
-  $('compare').value = comparison;
 }
 function renderAll() {
   $('team').value = state.team;
@@ -609,7 +622,6 @@ function renderAll() {
   $('cap').value = state.cap;
   $('concept').replaceChildren(...state.concepts.map(({name},index) => new Option(name,index)));
   $('concept').value = state.active;
-  renderComparisonOptions();
   renderGoals();
   renderFeatures();
   renderReview();
@@ -648,11 +660,12 @@ function showMessage(title, text) {
 function field(label, name, value, options = {}) {
   const wrap = element('label',label, options.full ? 'full' : undefined);
   const input = element(options.choices ? 'select' : options.multiline ? 'textarea' : 'input');
-  if (options.choices) input.append(...options.choices.map(choice => new Option(choice,choice)));
+  if (options.choices) input.append(...options.choices.map(choice => new Option(choice || 'Select an option',choice)));
   else if (!options.multiline) input.type = options.type ?? 'text';
   input.name = name;
   input.value = value ?? '';
   input.required = !!options.required;
+  input.readOnly = !!options.readOnly;
   if (options.type === 'number') { input.min = options.min ?? 0; input.max = options.max ?? 1000; }
   else if (!options.choices) input.maxLength = options.length ?? 250;
   wrap.append(input);
@@ -683,10 +696,14 @@ function openFeature(item) {
   form.append(field('Feature, behavior, or attribute','name',item?.name,{required:true,full:true}),
     field('Feature family','family',item?.family ?? 'Other',{required:true}),
     field('Team priority','priority',item?.priority ?? 'Could',{choices:priorities}),
+    item?.origin === 'Codex'
+      ? element('p','Added by: Codex (dashboard generation)')
+      : field('Added by','origin',item && humanOrigins.includes(item.origin) ? item.origin : '',
+        {choices:['',...humanOrigins],required:true}),
     field('Build effort (hours)','hours',item?.hours ?? 0,{type:'number',max:10000,required:true}),
     field('Team vote total','tally',item?.tally ?? 0,{type:'number',max:10000,required:true}),
     field('My votes for this item','myVotes',state.votes[item?.id] ?? 0,{type:'number',max:state.cap,required:true}),
-    field('Manual citation or assumption','cite',item?.cite,{full:true}),
+    field('Manual citation or assumption','cite',item?.cite,{full:true,readOnly:item?.origin === 'Codex' && seedReferences.has(item.id)}),
     field('Rationale and conditions','reason',item?.reason,{multiline:true,full:true,length:1000}));
   form.append(element('h3','Estimated impact on design goals','full'));
   state.goals.forEach(goal => form.append(field(goal.name + ' (points)',goal.id,item?.impacts[goal.id] ?? 0,{type:'number',min:-100,max:100,required:true})));
@@ -722,8 +739,13 @@ function openFeature(item) {
     if (votes > 0 && item?.deferred) throw new Error('Restore the feature before assigning votes.');
     if (votes > 0 && state.budget === null) throw new Error('Set your vote budget for this round first.');
     if (totalVotes() - (state.votes[id] ?? 0) + votes > (state.budget ?? 0)) throw new Error('This exceeds your personal vote budget.');
-    const next = {id,name:cleanName,family,priority:data.get('priority'),hours:+data.get('hours'),
-      tally:+data.get('tally'),cite:data.get('cite').trim(),reason:data.get('reason').trim(),
+    const origin = item?.origin === 'Codex' ? 'Codex' : data.get('origin');
+    if (origin !== 'Codex' && !humanOrigins.includes(origin)) throw new Error('Select who added this feature.');
+    const reference = origin === 'Codex' ? seedReferences.get(id) : undefined;
+    const rationale = data.get('reason').trim();
+    const next = {id,name:cleanName,family,origin,priority:data.get('priority'),hours:+data.get('hours'),
+      tally:+data.get('tally'),cite:reference ?? data.get('cite').trim(),
+      reason:reference ? citedRationale(rationale,reference) : rationale,
       requires,conflicts:data.getAll('conflicts'),deferred:item?.deferred ?? false,
       impacts:Object.fromEntries(state.goals.map(goal => [goal.id,+data.get(goal.id)]))};
     if (votes) state.votes[id] = votes;
@@ -788,24 +810,17 @@ function updateVotesToLimits() {
 $('add-goal').addEventListener('click',() => openGoal());
 $('add-feature').addEventListener('click',() => openFeature());
 $('search').addEventListener('input',renderFeatures);
+const liveResults = $('live-results');
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--results-height',liveResults.offsetHeight + 'px');
+}).observe(liveResults);
 $('scope').addEventListener('change',renderFeatures);
-$('concept').addEventListener('change',event => { state.active = +event.target.value; renderComparisonOptions(); renderFeatures(); renderReview(); });
-$('compare').addEventListener('change',event => { comparison = event.target.value; renderReview(); });
+$('concept').addEventListener('change',event => { state.active = +event.target.value; renderFeatures(); renderReview(); });
 $('team').addEventListener('change',event => {
   savedTeams.set(state.team,state);
   state = savedTeams.get(event.target.value) ?? initialState(event.target.value);
   renderAll();
   announce('Loaded team ' + state.team + '.');
-});
-$('duplicate').addEventListener('click',() => {
-  openDialog('Copy concept',field('Concept name','name',current().name + ' copy',{required:true}),'Create copy',data => {
-    const name = data.get('name').trim();
-    if (!name) throw new Error('Enter a concept name.');
-    state.concepts.push({name,ids:[...current().ids]});
-    state.active = state.concepts.length - 1;
-    finishDialog(() => $('concept').focus());
-    announce(name + ' created.');
-  });
 });
 $('hours').addEventListener('input',event => {
   if (event.target.value === '') return;
@@ -813,6 +828,20 @@ $('hours').addEventListener('input',event => {
   renderReview();
 });
 $('hours').addEventListener('change',event => { event.target.value = state.hours; });
+function refreshVoteControls() {
+  for (const item of state.features) {
+    const vote = $('vote-' + item.id);
+    if (vote) updateVoteButton(vote,item);
+  }
+  renderReview();
+}
+$('budget').addEventListener('input',event => {
+  const field = event.currentTarget;
+  const value = field.value === '' ? null : field.valueAsNumber;
+  if (!field.validity.valid || (value ?? 0) < totalVotes() || value === state.budget) return;
+  state.budget = value;
+  refreshVoteControls();
+});
 for (const [id,min,max] of [['budget',0,100],['cap',1,100]]) {
   $(id).addEventListener('change',event => {
     const previous = totalVotes();
@@ -820,11 +849,7 @@ for (const [id,min,max] of [['budget',0,100],['cap',1,100]]) {
     state[id] = value === '' ? (id === 'budget' ? null : state.cap) : int(value,min,max);
     event.target.value = state[id] ?? '';
     updateVotesToLimits();
-    for (const item of state.features) {
-      const vote = $('vote-' + item.id);
-      if (vote) updateVoteButton(vote,item);
-    }
-    renderReview();
+    refreshVoteControls();
     if (totalVotes() < previous) announce('Votes adjusted to fit the round’s new limits.');
   });
 }
@@ -871,10 +896,18 @@ $('clear').addEventListener('click',() => {
   ($('apply').disabled ? $('budget') : $('apply')).focus();
   announce('Personal votes cleared.');
 });
-$('theme').addEventListener('click',event => {
-  const dark = document.documentElement.dataset.theme !== 'dark';
+let themeOverridden = false;
+function setTheme(dark) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  event.target.setAttribute('aria-pressed',String(dark));
+  $('theme').setAttribute('aria-pressed',String(dark));
+}
+setTheme(deviceTheme.matches);
+deviceTheme.addEventListener('change',event => {
+  if (!themeOverridden) setTheme(event.matches);
+});
+$('theme').addEventListener('click',() => {
+  themeOverridden = true;
+  setTheme(document.documentElement.dataset.theme !== 'dark');
 });
 $('export').addEventListener('click',() => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
@@ -898,7 +931,7 @@ function validate(data) {
   if (!data.goals.every(g => record(g) && ids([g.id]) && isText(g.name) &&
       isNumber(g.weight,0,10) && isNumber(g.floor,0,10000))) return false;
   if (!data.features.every(f => record(f) && ids([f.id]) && [f.name,f.family,f.reason,f.cite].every(isText) &&
-      priorities.includes(f.priority) && isNumber(f.hours,0,10000) && isNumber(f.tally,0,10000) &&
+      (f.origin === undefined || featureOrigins.includes(f.origin)) && priorities.includes(f.priority) && isNumber(f.hours,0,10000) && isNumber(f.tally,0,10000) &&
       typeof f.deferred === 'boolean' && ids(f.requires) && ids(f.conflicts) && record(f.impacts) &&
       Object.values(f.impacts).every(n => isNumber(n,-100,100)))) return false;
   if (data.version === 2 && (!Array.isArray(data.rounds) || !data.rounds.every(round =>
@@ -916,6 +949,45 @@ function validate(data) {
     Object.entries(data.votes).every(([id,count]) => known.has(id) && isNumber(count,1,data.cap)) &&
     Object.values(data.votes).reduce((sum,count) => sum + count,0) <= (data.budget ?? 0);
 }
+function loadSnapshot(data,indices) {
+  savedTeams.set(state.team,state);
+  state = data.version === 1 ? {...data,version:2,rounds:[]} : data;
+  state.active = Math.max(0,indices.indexOf(data.active));
+  state.concepts = indices.map((index,slot) => ({
+    name:seasonConceptNames[slot],
+    ids:state.concepts[index]?.ids ?? []
+  }));
+  for (const item of state.features) {
+    const reference = seedReferences.get(item.id);
+    if (!item.origin) item.origin = reference ? 'Codex' : 'Unspecified';
+    if (item.origin === 'Codex' && reference) {
+      item.cite = reference;
+      item.reason = citedRationale(item.reason,reference);
+    }
+  }
+}
+function importSnapshot(data) {
+  const announceImport = () => announce('Snapshot loaded for team ' + state.team + '.');
+  if (data.concepts.length <= 2) {
+    loadSnapshot(data,[0,1]);
+    renderAll();
+    announceImport();
+    return;
+  }
+  const choices = data.concepts.map(({name},index) => (index + 1) + '. ' + name);
+  const content = element('div',undefined,'stack edit-one');
+  content.append(element('p','This snapshot contains more than two concepts. Choose which ones to load as Early season and Late season. Your original JSON file keeps every concept.'),
+    field('Early season','early',choices[0],{choices}),
+    field('Late season','late',choices[1],{choices}));
+  openDialog('Choose two concepts',content,'Import snapshot',selection => {
+    const early = choices.indexOf(selection.get('early'));
+    const late = choices.indexOf(selection.get('late'));
+    if (early === late) throw new Error('Choose two different concepts.');
+    loadSnapshot(data,[early,late]);
+    finishDialog(() => $('concept').focus());
+    announceImport();
+  });
+}
 $('file').addEventListener('change',async event => {
   const file = event.target.files[0];
   if (!file) return;
@@ -923,10 +995,7 @@ $('file').addEventListener('change',async event => {
     if (file.size > 2_000_000) throw new Error('The snapshot exceeds the 2 MB limit.');
     const data = JSON.parse(await file.text());
     if (!validate(data)) throw new Error('Choose a valid snapshot exported by this dashboard.');
-    savedTeams.set(state.team,state);
-    state = data.version === 1 ? {...data,version:2,rounds:[]} : data;
-    renderAll();
-    announce('Snapshot loaded for team ' + state.team + '.');
+    importSnapshot(data);
   } catch (error) { showMessage('Could not import snapshot',error.message); }
   finally { event.target.value = ''; }
 });
