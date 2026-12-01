@@ -51,10 +51,39 @@ summary{cursor:pointer;font-weight:700;min-height:44px;padding:.55rem 0}
 .good{color:var(--success)}
 #allocation ol,#issues ul{margin:.35rem 0;padding-left:1.25rem}
 .alloc-note{display:block;margin-bottom:.45rem}
-.footer{padding:0 0 1.4rem}
+.results{margin-bottom:1.1rem}
+.results .panel-head,.results .pad{padding:.65rem 1rem}
+.results-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(225px,1fr);gap:.65rem 1rem}
+.results-aside{display:grid;align-content:start;gap:.45rem}
+.chart-legend{list-style:none;margin:.2rem 0 .35rem;padding:0;font-size:.86rem;gap:.2rem .9rem}
+.chart-legend li{display:flex;align-items:center;gap:.35rem;overflow-wrap:anywhere;min-width:0}
+.chart-swatch{display:inline-block;flex:none;width:.9rem;height:.55rem;background:var(--progress);border-radius:2px}
+.chart-swatch.compare{width:4px;height:.85rem;background:var(--text);border:1px solid var(--surface)}
+.chart-goal{display:grid;grid-template-columns:minmax(8rem,1fr) minmax(0,2.5fr) minmax(5.25rem,auto);gap:.45rem;align-items:center;padding:.22rem 0}
+.chart-goal h4{margin:0;font-size:.92rem;overflow-wrap:anywhere}
+.goal-values{display:flex;justify-content:flex-end;gap:.45rem;font-size:.86rem}
+.chart-track{position:relative;height:.58rem;border-radius:4px;background:var(--track)}
+.goal-meter{height:.8rem}
+.goal-meter::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(to right,transparent 0,transparent calc(20% - 1px),var(--surface) calc(20% - 1px),var(--surface) 20%);pointer-events:none}
+.goal-meter.diverging::before{content:"";position:absolute;z-index:2;left:50%;height:100%;border-left:1px solid var(--text)}
+.chart-fill{position:absolute;inset-block:0;background:var(--progress);border-radius:3px}
+.chart-fill.compare{background:transparent;border:2px solid var(--progress)}
+.goal-meter .chart-fill{transition:left .16s ease-out,width .16s ease-out}
+.goal-marker{position:absolute;z-index:3;inset-block:-2px;width:4px;background:var(--text);border:1px solid var(--surface);border-radius:2px;transform:translateX(-50%);transition:left .16s ease-out}
+.chart-note{margin-top:.18rem;font-size:.86rem}
+.cost-row + .cost-row{margin-top:.3rem}
+.cost-row .chart-track{margin-top:.2rem}
+.budget-mark{position:absolute;top:-2px;bottom:-2px;border-left:2px solid var(--text)}
+@media(max-width:760px){.results-grid{grid-template-columns:minmax(0,1fr)}.results-aside{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(max-width:480px){.chart-goal{grid-template-columns:minmax(0,1fr) auto;gap:.14rem .4rem}.chart-goal .goal-meter{grid-row:2;grid-column:1/-1}.chart-goal .goal-values{grid-row:1;grid-column:2}}
+@media(prefers-reduced-motion:reduce){.goal-meter .chart-fill,.goal-marker{transition:none}}
+@media(forced-colors:active){.chart-track{border:1px solid CanvasText}.chart-fill,.chart-swatch{forced-color-adjust:none;background:Highlight}.chart-fill.compare{background:Canvas;border-color:Highlight}.goal-marker,.chart-swatch.compare{forced-color-adjust:none;background:CanvasText;border-color:Canvas}}
+.draft-note{padding:0 0 1.4rem}
+.site-footer{padding:.8rem 0;background:var(--sidebar);border-top:1px solid var(--line);font-size:.86rem}
 dialog{max-width:min(42rem,100% - 1.5rem);width:100%;max-height:90vh;overflow:auto;color:var(--text);background:var(--surface);border:1px solid var(--control);border-radius:12px;padding:1rem}
 dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.edit-grid label,.edit-one label{display:grid;gap:.2rem;font-weight:650}.edit-grid .full{grid-column:1/-1}.edit-grid input:not([type=checkbox]){width:100%}.edit-grid input[type=checkbox]{width:24px;min-height:24px;margin:.55rem .35rem}.edit-grid label.field{display:flex;align-items:center;min-height:44px;gap:.4rem}
 .error{color:var(--warning);font-weight:650}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.help-steps{margin:0;padding-left:1.45rem}.help-steps li+li{margin-top:.65rem}
 [hidden]{display:none!important}
 @media(max-width:1100px){.layout{grid-template-columns:minmax(210px,1fr) minmax(0,2fr)}.analysis{grid-column:1/-1}.analysis .pad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}}
 @media(max-width:680px){.layout{grid-template-columns:1fr}.analysis .pad,.edit-grid{grid-template-columns:1fr}.wrap{width:calc(100% - 1.25rem)}.hero{padding-top:1.25rem}.top .wrap{align-items:flex-start}}
@@ -64,17 +93,35 @@ dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{di
 <body>
 <a class="skip" href="#main">Skip to dashboard</a>
 <header class="top"><div class="wrap">
-  <div class="brand"><span class="mark" aria-hidden="true">SV</span><span>Skyview Robotics<br><small>Tactics &amp; Strategy</small></span></div>
-  <div class="row"><button id="theme" type="button" aria-pressed="false">Dark theme</button><button id="import" type="button">Import JSON</button><button id="export" type="button">Export JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+  <div class="brand"><span class="mark" aria-hidden="true">SV</span><span>Skyview Robotics</span></div>
+  <div class="row"><button id="help" type="button" aria-haspopup="dialog">How to use this</button><button id="theme" type="button" aria-pressed="false">Dark theme</button><button id="import" type="button">Import JSON</button><button id="export" type="button">Export JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 </div></header>
 <main id="main" class="wrap" tabindex="-1">
   <section class="hero" aria-labelledby="title">
     <h1 id="title">Robot design dashboard</h1>
-    <p class="muted">2026 REBUILT · Compare concepts, allocate your votes, and check what a cut would cost.</p>
+    <p class="muted">2026 REBUILT · Compare concepts and budget your votes</p>
     <div class="row setup">
       <div class="field"><label for="team">Team profile</label><select id="team"><option value="2811">2811 · StormBots</option><option value="9567">9567 · StormBreakers</option></select></div>
       <div class="field"><label for="concept">Concept</label><select id="concept"></select><button id="duplicate" type="button">Copy concept</button></div>
       <div class="field"><label for="hours">Build budget (hours)</label><input id="hours" type="number" min="0" max="10000" step="1"></div>
+    </div>
+  </section>
+  <section class="panel results" aria-labelledby="results-title">
+    <div class="panel-head row">
+      <h2 id="results-title" class="grow">Live design results</h2>
+      <div class="field"><label for="compare">Compare with</label><select id="compare"></select></div>
+    </div>
+    <div class="pad results-grid">
+      <section aria-labelledby="goal-chart-title">
+        <h3 id="goal-chart-title">Contribution to weighted score</h3>
+        <ul id="goal-legend" class="row chart-legend"></ul>
+        <div id="goal-chart"></div>
+        <p id="goal-scale" class="muted chart-note"></p>
+      </section>
+      <div class="results-aside">
+        <section class="tile" aria-labelledby="effort-title"><h3 id="effort-title">Build effort</h3><div id="effort-chart"></div></section>
+        <section class="tile" aria-labelledby="vote-chart-title"><h3 id="vote-chart-title">Personal vote budget</h3><div id="vote-chart"></div></section>
+      </div>
     </div>
   </section>
   <details class="facts">
@@ -95,10 +142,13 @@ dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{di
         <div id="goals"></div>
         <button id="add-goal" class="subhead" type="button">Add goal</button>
         <div class="stack subhead">
-          <h3>Voting rules</h3>
-          <div class="field"><label for="budget">My votes</label><input id="budget" type="number" min="0" max="100" step="1"></div>
+          <h3 id="round-heading">Voting round 1</h3>
+          <div class="field"><label for="budget">My votes this round</label><input id="budget" type="number" min="0" max="100" step="1" aria-describedby="budget-help"></div>
+          <small id="budget-help">Leave blank until the round’s budget is announced.</small>
           <div class="field"><label for="cap">Max per item</label><input id="cap" type="number" min="1" max="100" step="1"></div>
-          <small>Team totals can be entered for each feature through Edit.</small>
+          <small>Enter team totals for this round through each feature’s Edit button.</small>
+          <button id="next-round" type="button">Start next round</button>
+          <details id="round-history" hidden><summary>Past voting rounds</summary><div id="round-results" class="stack"></div></details>
         </div>
       </div>
     </section>
@@ -108,16 +158,34 @@ dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{di
       <div id="features"></div>
     </section>
     <section class="panel analysis" aria-labelledby="review-title">
-      <div class="panel-head"><h2 id="review-title">Concept review</h2><p class="muted">Live estimates for the current concept.</p></div>
+      <div class="panel-head"><h2 id="review-title">Concept review</h2><p class="muted">Constraints and voting guidance for the current concept.</p></div>
       <div class="pad stack">
-        <div class="stack"><div class="field"><label for="compare">Compare with</label><select id="compare"></select></div><div id="metrics"></div><div id="issues"></div></div>
+        <div id="issues"></div>
         <div class="stack"><h3>Recommended votes</h3><p id="vote-summary"></p><div id="allocation"></div><button id="apply" class="primary" type="button">Apply suggestions</button><button id="clear" type="button">Clear my votes</button><details><summary>How votes are recommended</summary><p>For each open vote, the dashboard looks at the added goal value of a feature and its missing prerequisites per build hour. It considers the remaining budget, conflicts, goal floors, and overlap. Additional votes for the same item receive less recommendation weight. Goal points and build hours are editable estimates.</p></details></div>
       </div>
     </section>
   </div>
-  <p class="footer muted">Goal points, feature costs, and team defaults are illustrative. Export a snapshot to save your work.</p>
+  <p class="draft-note muted">Goal points, feature costs, and team defaults are illustrative. Export a snapshot to save your work.</p>
   <div id="status" class="sr" role="status"></div>
 </main>
+<footer class="site-footer">
+  <p class="wrap muted">This is a product of Skyview Robotics' Bureau of Tactics &amp; Strategy, Vancouver, Washington, USA | Version 00.002 | Last updated <time datetime="2026-12-01T14:00-08:00">12/01/2026 14:00</time></p>
+</footer>
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <h2 id="help-title" tabindex="-1" autofocus>How to use this</h2>
+  <div class="dialog-body stack">
+    <p>Use the dashboard to compare robot ideas and decide where to spend your votes.</p>
+    <ol class="help-steps">
+      <li><strong>Choose your team and concept.</strong> Select 2811 or 9567. Pick a starting concept or use <strong>Copy concept</strong> to try your own. Use <strong>Compare with</strong> to see a second concept.</li>
+      <li><strong>Set your goals.</strong> Give the goals you care about more weight. For example, raise scoring output if your concept needs to score consistently. The bars show how much each goal adds to your score. The tick shows the comparison concept.</li>
+      <li><strong>Try features.</strong> Use <strong>Include</strong> to add a feature and its prerequisites. Use <strong>Edit</strong> to review or change its estimates. Before you <strong>Defer</strong> a feature, check what you gain in build time and what goals or other features could be affected.</li>
+      <li><strong>Spend your votes.</strong> When the round’s budget is announced, enter it under <strong>My votes this round</strong>. Use <strong>Vote</strong> on individual features or <strong>Apply suggestions</strong> to use the recommended allocation. Votes record your priorities. Including a feature is what changes the concept’s score.</li>
+      <li><strong>Start the next round.</strong> Enter any team tallies through each feature’s <strong>Edit</strong> button. <strong>Start next round</strong> saves the previous votes and tallies and opens a fresh ballot with the current shortlist.</li>
+      <li><strong>Save your work.</strong> Use <strong>Export JSON</strong> to keep or share a copy. Use <strong>Import JSON</strong> to pick up where you left off.</li>
+    </ol>
+  </div>
+  <form method="dialog"><button class="primary" type="submit">Close</button></form>
+</dialog>
 <dialog id="dialog" aria-labelledby="dialog-title">
   <form id="dialog-form">
     <h2 id="dialog-title"></h2>
@@ -170,7 +238,7 @@ function initialState(team) {
     id,name,family,priority,hours,requires:[...requires],conflicts:[...conflicts],reason,cite,
     impacts:Object.fromEntries(goals.map((goal, index) => [goal.id,values[index]])), deferred:false,tally:0
   }));
-  return {version:1,team,budget:5,cap:2,hours:senior ? 83 : 64,goals,features,active:0, votes:{},
+  return {version:2,team,budget:null,cap:2,rounds:[],hours:senior ? 83 : 64,goals,features,active:0, votes:{},
     concepts:[
       {name:'Early event baseline',ids:senior ? ['intake','feed','close','drive','bump','shift'] : ['intake','feed','close','drive','repair']},
       {name:'Later event upgrade',ids:senior ? ['intake','buffer','feed','close','drive','bump','shift','trench','auto'] : ['intake','feed','close','drive','repair','buffer','shift']}
@@ -182,6 +250,7 @@ const savedTeams = new Map();
 const current = () => state.concepts[state.active];
 const feature = id => state.features.find(item => item.id === id);
 const nameOf = id => feature(id)?.name ?? id;
+const roundNumber = () => state.rounds.length + 1;
 const totalVotes = () => Object.values(state.votes).reduce((sum, count) => sum + count, 0);
 const announce = value => { $('status').textContent = value; };
 const int = (value, floor, ceiling) => Math.max(floor, Math.min(ceiling, Math.round(Number(value) || 0)));
@@ -249,6 +318,7 @@ function withRequirements(ids, id) {
 
 function recommend() {
   const result = new Map();
+  if (state.budget === null || totalVotes() >= state.budget) return result;
   const counts = {...state.votes};
   const baseIds = current().ids;
   const base = evaluate(baseIds);
@@ -366,7 +436,7 @@ function renderFeatures() {
     const defer = button(item.deferred ? 'Restore' : 'Defer',() => {
       if (!item.deferred) { previewCut(item,true); return; }
       item.deferred = false;
-      state.history.push({item:item.name, action:'Restored', at:new Date().toISOString()});
+      state.history.push({item:item.name, action:'Restored', round:roundNumber(), at:new Date().toISOString()});
       renderAll(); focusFeature(item.id,'defer'); announce(item.name + ' restored.');
     });
     defer.id = 'defer-' + item.id;
@@ -377,28 +447,113 @@ function renderFeatures() {
       announce(totalVotes() + ' of ' + state.budget + ' votes spent.');
     });
     vote.id = 'vote-' + item.id;
-    vote.setAttribute('aria-label','Vote for ' + item.name + ' (' + (state.votes[item.id] ?? 0) + ' spent)');
-    vote.disabled = item.deferred || totalVotes() >= state.budget || (state.votes[item.id] ?? 0) >= state.cap;
+    updateVoteButton(vote,item);
     controls.append(include,edit,defer,vote);
     card.append(head, details, element('small',facts.filter(Boolean).join(' · ')),controls);
     shortlist.append(card);
   }
 }
+function updateVoteButton(vote,item) {
+  const count = state.votes[item.id] ?? 0;
+  vote.textContent = 'Vote (' + count + ')';
+  vote.setAttribute('aria-label','Vote for ' + item.name + ' (' + count + ' spent)');
+  vote.disabled = item.deferred || state.budget === null || totalVotes() >= state.budget || count >= state.cap;
+}
 function focusFeature(id, action) { ($(action + '-' + id) ?? $('scope')).focus(); }
+
+function chartTrack(value, scale, {comparison = false, budget} = {}) {
+  const track = element('div',undefined,'chart-track');
+  track.setAttribute('aria-hidden','true');
+  const width = value / scale * 100;
+  if (width > 0) {
+    const fill = element('span',undefined,'chart-fill' + (comparison ? ' compare' : ''));
+    fill.style.width = width + '%';
+    fill.style.left = '0';
+    track.append(fill);
+  }
+  if (budget !== undefined) {
+    const marker = element('span',undefined,'budget-mark');
+    marker.style.left = Math.min(100,budget / scale * 100) + '%';
+    track.append(marker);
+  }
+  return track;
+}
+
+function renderCharts(active, other, compared) {
+  const concepts = [{name:current().name,result:active,key:'A'}];
+  if (compared) concepts.push({name:other.name,result:compared,key:'B'});
+  const weightSum = state.goals.reduce((sum,goal) => sum + goal.weight,0);
+  const contribution = (result,goal) => result.values[goal.id] * goal.weight / (weightSum || 1);
+  const values = concepts.flatMap(({result}) => state.goals.map(goal => contribution(result,goal)));
+  const scale = Math.max(25,Math.ceil(Math.max(...values.map(Math.abs),0) / 5) * 5);
+  const centered = values.some(value => value < 0);
+  const zero = centered ? 50 : 0;
+  const position = value => zero + value / scale * (centered ? 50 : 100);
+  $('goal-legend').replaceChildren(...concepts.map(({name,result,key}) => {
+    const entry = element('li');
+    const swatch = element('span',undefined,'chart-swatch' + (key === 'B' ? ' compare' : ''));
+    swatch.setAttribute('aria-hidden','true');
+    entry.append(swatch,element('span',key + ' · ' + name + ' · ' + result.score.toFixed(1) + ' total'));
+    return entry;
+  }));
+  const chart = $('goal-chart');
+  const existing = new Map([...chart.children].map(row => [row.dataset.goal,row]));
+  state.goals.forEach((goal,index) => {
+    let group = existing.get(goal.id);
+    if (group) existing.delete(goal.id);
+    else {
+      group = element('div',undefined,'chart-goal');
+      group.dataset.goal = goal.id;
+      const track = element('div',undefined,'chart-track goal-meter');
+      track.setAttribute('aria-hidden','true');
+      track.append(element('span',undefined,'chart-fill'),element('span',undefined,'goal-marker'));
+      group.append(element('h4'),track,element('div',undefined,'goal-values'));
+    }
+    if (chart.children[index] !== group) chart.insertBefore(group,chart.children[index] ?? null);
+    const [label,track,readout] = group.children;
+    label.textContent = goal.name;
+    track.classList.toggle('diverging',centered);
+    const [fill,marker] = track.children;
+    const activePosition = position(contribution(active,goal));
+    fill.style.left = Math.min(zero,activePosition) + '%';
+    fill.style.width = Math.abs(activePosition - zero) + '%';
+    marker.hidden = !compared;
+    if (compared) marker.style.left = position(contribution(compared,goal)) + '%';
+    readout.replaceChildren(...concepts.map(({name,result,key}) => {
+      const value = element('span',undefined,'value');
+      const points = contribution(result,goal).toFixed(1);
+      const visible = element('span',key + ' ' + points);
+      visible.setAttribute('aria-hidden','true');
+      value.append(visible,element('span',name + ': ' + points + ' weighted points','sr'));
+      return value;
+    }));
+  });
+  existing.forEach(row => row.remove());
+  $('goal-scale').textContent = 'Common scale: ' + (centered ? '−' + scale + ' to ' : '0 to ') + scale +
+    ' weighted points. Fill: A. Marker: B when comparing.';
+  const effort = $('effort-chart');
+  const hourScale = Math.max(1,state.hours,...concepts.map(({result}) => result.hours));
+  effort.replaceChildren(element('p','Budget: ' + state.hours + ' h.','muted chart-note'));
+  for (const {name,result,key} of concepts) {
+    const over = result.hours - state.hours;
+    const row = element('div',undefined,'cost-row chart-note');
+    row.append(element('p',key + ' · ' + name + ': ' + result.hours + ' h' + (over > 0 ? ' · ' + over + ' h over' : ''),
+      over > 0 ? 'error' : undefined),
+      chartTrack(result.hours,hourScale,{comparison:key === 'B',budget:state.hours}));
+    effort.append(row);
+  }
+  const votes = totalVotes();
+  const budgetSummary = state.budget === null ? 'Budget pending' :
+    votes + ' spent · ' + (state.budget - votes) + ' left of ' + state.budget;
+  $('vote-chart').replaceChildren(element('p','Round ' + roundNumber() + ' · ' + budgetSummary,'chart-note'));
+  if (state.budget !== null) $('vote-chart').append(chartTrack(votes,Math.max(1,state.budget)));
+}
 
 function renderReview() {
   const active = evaluate(current().ids);
   const other = comparison === '' ? null : state.concepts[+comparison];
   const compared = other ? evaluate(other.ids) : null;
-  const metrics = $('metrics');
-  metrics.replaceChildren();
-  metrics.append(element('p','Weighted goal score','muted'),element('strong',active.score.toFixed(1)));
-  if (compared) metrics.append(element('p',other.name + ': ' + compared.score.toFixed(1) + ' · ' + compared.hours + ' h','muted'));
-  metrics.append(element('p',active.hours + ' / ' + state.hours + ' build hours','muted'));
-  metrics.className = 'tile';
-  const goalList = element('ul',undefined,'muted');
-  for (const goal of state.goals) goalList.append(element('li',goal.name + ': ' + active.values[goal.id] + ' pts' + (compared ? ' vs ' + compared.values[goal.id] : '')));
-  metrics.append(goalList);
+  renderCharts(active, other, compared);
   const issues = $('issues');
   issues.replaceChildren();
   if (active.issues.length) {
@@ -410,7 +565,9 @@ function renderReview() {
     issues.append(element('p','No configured constraints flagged.','good'));
     issues.className = '';
   }
-  $('vote-summary').textContent = totalVotes() + ' of ' + state.budget + ' votes spent.';
+  $('vote-summary').textContent = 'Round ' + roundNumber() + ' · ' + (state.budget === null
+    ? 'Enter your vote budget when announced.'
+    : totalVotes() + ' of ' + state.budget + ' votes spent.');
   const recommendations = recommend();
   const allocation = $('allocation');
   allocation.replaceChildren();
@@ -422,7 +579,7 @@ function renderReview() {
       list.append(row);
     }
     allocation.append(list);
-  } else allocation.append(element('p',totalVotes() >= state.budget ? 'Your budget is allocated.' : 'No additional eligible recommendations.','muted'));
+  } else if (state.budget !== null) allocation.append(element('p',totalVotes() >= state.budget ? 'Your budget is allocated.' : 'No additional eligible recommendations.','muted'));
   $('apply').disabled = !recommendations.size;
   $('clear').disabled = !totalVotes();
 }
@@ -436,7 +593,8 @@ function renderComparisonOptions() {
 function renderAll() {
   $('team').value = state.team;
   $('hours').value = state.hours;
-  $('budget').value = state.budget;
+  $('budget').value = state.budget ?? '';
+  renderRounds();
   $('cap').value = state.cap;
   $('concept').replaceChildren(...state.concepts.map(({name},index) => new Option(name,index)));
   $('concept').value = state.active;
@@ -456,6 +614,8 @@ function openDialog(title, content, action, submit) {
   submitDialog = submit;
   $('dialog').showModal();
 }
+$('help').addEventListener('click',() => $('help-dialog').showModal());
+$('help-dialog').addEventListener('close',() => $('help').focus());
 $('cancel').addEventListener('click', () => $('dialog').close());
 $('dialog').addEventListener('close', () => {
   if (returnFocus?.isConnected) returnFocus.focus();
@@ -549,7 +709,8 @@ function openFeature(item) {
     if (requires.some(dependency => hasPath(dependency))) throw new Error('Choose prerequisites that do not form a cycle.');
     const votes = +data.get('myVotes');
     if (votes > 0 && item?.deferred) throw new Error('Restore the feature before assigning votes.');
-    if (totalVotes() - (state.votes[id] ?? 0) + votes > state.budget) throw new Error('This exceeds your personal vote budget.');
+    if (votes > 0 && state.budget === null) throw new Error('Set your vote budget for this round first.');
+    if (totalVotes() - (state.votes[id] ?? 0) + votes > (state.budget ?? 0)) throw new Error('This exceeds your personal vote budget.');
     const next = {id,name:cleanName,family,priority:data.get('priority'),hours:+data.get('hours'),
       tally:+data.get('tally'),cite:data.get('cite').trim(),reason:data.get('reason').trim(),
       requires,conflicts:data.getAll('conflicts'),deferred:item?.deferred ?? false,
@@ -599,13 +760,13 @@ function previewCut(item, defer) {
     applicable.forEach(concept => { concept.ids = concept.ids.filter(id => id !== item.id); });
     if (defer) { item.deferred = true; delete state.votes[item.id]; }
     state.history.push({item:item.name,action:defer ? 'Deferred' : 'Removed from ' + current().name,
-      reason:data.get('reason').trim(),at:new Date().toISOString()});
+      reason:data.get('reason').trim(),round:roundNumber(),at:new Date().toISOString()});
     finishDialog(() => focusFeature(item.id,'include'));
     announce(item.name + (defer ? ' deferred.' : ' removed.'));
   });
 }
 function updateVotesToLimits() {
-  let remaining = state.budget;
+  let remaining = state.budget ?? 0;
   for (const id of Object.keys(state.votes)) {
     const used = Math.min(remaining,state.cap,state.votes[id]);
     if (used) state.votes[id] = used;
@@ -635,18 +796,60 @@ $('duplicate').addEventListener('click',() => {
     announce(name + ' created.');
   });
 });
-for (const [id,min,max] of [['hours',0,10000],['budget',0,100],['cap',1,100]]) {
-  $(id).addEventListener('input', event => {
-    if (event.target.value === '') return;
+$('hours').addEventListener('input',event => {
+  if (event.target.value === '') return;
+  state.hours = int(event.target.value,0,10000);
+  renderReview();
+});
+$('hours').addEventListener('change',event => { event.target.value = state.hours; });
+for (const [id,min,max] of [['budget',0,100],['cap',1,100]]) {
+  $(id).addEventListener('change',event => {
     const previous = totalVotes();
-    state[id] = int(event.target.value,min,max);
+    const value = event.target.value;
+    state[id] = value === '' ? (id === 'budget' ? null : state.cap) : int(value,min,max);
+    event.target.value = state[id] ?? '';
     updateVotesToLimits();
-    renderFeatures();
+    for (const item of state.features) {
+      const vote = $('vote-' + item.id);
+      if (vote) updateVoteButton(vote,item);
+    }
     renderReview();
-    if (totalVotes() < previous) announce('Votes adjusted to fit the new limits.');
+    if (totalVotes() < previous) announce('Votes adjusted to fit the round’s new limits.');
   });
-  $(id).addEventListener('change',event => { event.target.value = state[id]; });
 }
+function renderRounds() {
+  $('round-heading').textContent = 'Voting round ' + roundNumber();
+  const target = $('round-results');
+  $('round-history').hidden = !state.rounds.length;
+  target.replaceChildren();
+  state.rounds.forEach((round,index) => {
+    const section = element('section');
+    section.append(element('h4','Round ' + (index + 1)),
+      element('p',(round.budget === null ? 'Budget unannounced' : round.budget + ' votes per person') + ' · Max ' + round.cap + ' per item','muted'));
+    const list = element('ul');
+    for (const {name,votes,tally} of round.results) {
+      list.append(element('li',name + ': ' + votes + ' personal · ' + tally + ' team'));
+    }
+    section.append(list.childElementCount ? list : element('p','No votes recorded.','muted'));
+    target.append(section);
+  });
+}
+$('next-round').addEventListener('click',() => {
+  const round = roundNumber();
+  openDialog('Start voting round ' + (round + 1),
+    element('p','Save round ' + round + ' and start a fresh ballot. The shortlist and concepts carry forward. Enter the next vote budget once it is announced.'),
+    'Save and start round',() => {
+      const results = state.features.map(item => ({
+        name:item.name, votes:state.votes[item.id] ?? 0, tally:item.tally
+      })).filter(item => item.votes || item.tally).sort((a,b) => b.tally - a.tally || b.votes - a.votes);
+      state.rounds.push({budget:state.budget,cap:state.cap,results});
+      state.budget = null;
+      state.votes = {};
+      state.features.forEach(item => { item.tally = 0; });
+      finishDialog(() => $('budget').focus());
+      announce('Voting round ' + roundNumber() + ' started. Budget pending.');
+    });
+});
 $('apply').addEventListener('click',() => {
   for (const option of recommend().values()) state.votes[option.id] = (state.votes[option.id] ?? 0) + option.count;
   renderFeatures(); renderReview(); $('clear').focus();
@@ -675,8 +878,8 @@ function validate(data) {
   const isNumber = (value,min,max) => Number.isInteger(value) && value >= min && value <= max;
   const ids = values => Array.isArray(values) && values.every(value => typeof value === 'string' && /^[a-z][a-z0-9]*$/.test(value));
   const record = value => value && typeof value === 'object' && !Array.isArray(value);
-  if (!record(data) || data.version !== 1 || !['2811','9567'].includes(data.team) ||
-      !isNumber(data.budget,0,100) || !isNumber(data.cap,1,100) || !isNumber(data.hours,0,10000) ||
+  if (!record(data) || ![1,2].includes(data.version) || !['2811','9567'].includes(data.team) ||
+      !(isNumber(data.budget,0,100) || (data.version === 2 && data.budget === null)) || !isNumber(data.cap,1,100) || !isNumber(data.hours,0,10000) ||
       !Array.isArray(data.goals) || !data.goals.length || data.goals.length > 50 ||
       !Array.isArray(data.features) || data.features.length > 250 ||
       !Array.isArray(data.concepts) || !isNumber(data.active,0,data.concepts.length - 1) ||
@@ -687,13 +890,20 @@ function validate(data) {
       priorities.includes(f.priority) && isNumber(f.hours,0,10000) && isNumber(f.tally,0,10000) &&
       typeof f.deferred === 'boolean' && ids(f.requires) && ids(f.conflicts) && record(f.impacts) &&
       Object.values(f.impacts).every(n => isNumber(n,-100,100)))) return false;
+  if (data.version === 2 && (!Array.isArray(data.rounds) || !data.rounds.every(round =>
+    record(round) && (round.budget === null || isNumber(round.budget,0,100)) &&
+    isNumber(round.cap,1,100) && Array.isArray(round.results) &&
+    round.results.every(item => record(item) && isText(item.name) &&
+      isNumber(item.votes,0,round.cap) && isNumber(item.tally,0,10000)) &&
+    round.results.reduce((sum,item) => sum + item.votes,0) <= (round.budget ?? 0)
+  ))) return false;
   const known = new Set(data.features.map(f => f.id));
   const knownIds = values => ids(values) && values.every(id => known.has(id));
   return known.size === data.features.length && new Set(data.goals.map(g => g.id)).size === data.goals.length &&
     data.features.every(f => knownIds(f.requires) && knownIds(f.conflicts)) &&
     data.concepts.every(c => record(c) && isText(c.name) && knownIds(c.ids)) &&
     Object.entries(data.votes).every(([id,count]) => known.has(id) && isNumber(count,1,data.cap)) &&
-    Object.values(data.votes).reduce((sum,count) => sum + count,0) <= data.budget;
+    Object.values(data.votes).reduce((sum,count) => sum + count,0) <= (data.budget ?? 0);
 }
 $('file').addEventListener('change',async event => {
   const file = event.target.files[0];
@@ -703,7 +913,7 @@ $('file').addEventListener('change',async event => {
     const data = JSON.parse(await file.text());
     if (!validate(data)) throw new Error('Choose a valid snapshot exported by this dashboard.');
     savedTeams.set(state.team,state);
-    state = data;
+    state = data.version === 1 ? {...data,version:2,rounds:[]} : data;
     renderAll();
     announce('Snapshot loaded for team ' + state.team + '.');
   } catch (error) { showMessage('Could not import snapshot',error.message); }
