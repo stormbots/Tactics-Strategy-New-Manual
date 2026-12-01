@@ -18,7 +18,7 @@ Keep kickoff recommendations and rule claims distinct. FIRST's current manual, a
 
 ## Feature catalog and priorities
 
-Use the [Robot Design whiteboard process](robot-feature-prioritization.md) to carry kickoff recommendations into the weekend discussion and capture student decisions.
+Use the [Robot Design whiteboard process](robot-feature-prioritization.md) to carry kickoff recommendations into the weekend discussion and capture the results of limited-budget student voting and the resulting decisions.
 
 Give each entry a stable ID and identify whether it is a capability, measurable attribute, or implementation option. For example, reliable scoring in traffic is a capability, usable storage is an attribute, and a fixed angle shooter is an implementation option. Cover mobility and field access, game piece acquisition and handling, scoring, autonomous, endgame, controls, packaging, durability, serviceability, and driver usability. Include plausible alternatives and explain exclusions.
 
