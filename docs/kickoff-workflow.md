@@ -1,6 +1,6 @@
 # Skyview Robotics kickoff workflow brief
 
-For the live 2027 event, follow the [2027 kickoff workflow](2027-kickoff-runbook.md) and its manual-only source boundary. This brief collects broader design notes and rehearsal context.
+For the live 2027 event, follow the [2027 kickoff workflow](2027-kickoff-runbook.md) and its manual-only core analysis and review boundary. This brief collects broader design notes and rehearsal context.
 
 ## Purpose and timing
 
