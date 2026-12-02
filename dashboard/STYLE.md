@@ -33,6 +33,8 @@ The colors come from the [Skyview installer stylesheet](https://github.com/storm
 - Keep the compact Skyview Robotics header, the concept controls above the workspace, and the three panels in reading order: Design goals, Feature shortlist, Concept review. The content is capped at `1380px`. At `1100px` and below, move Concept review below the first two panels. At `680px` and below, stack all panels in one column.
 - Reuse the existing outlined panels with `12px` corners, approximately `1rem` padding and gaps, `7px` control corners, and compact text labels for priorities. Keep primary actions visually distinct and use the existing notice and warning treatments.
 
+Keep icon-only header and dialog actions at least `44px` square. Use inline SVG with `currentColor`, accessible button names, and the existing focus treatment.
+
 ## Live contribution meters
 
 Use one compact segmented track per goal. The fill shows the active concept’s weighted contribution, and a tick marks the comparison concept. Automatically compare Early season and Late season using a shared scale. Retain the exact values and concept labels alongside each meter so color remains optional for reading results.

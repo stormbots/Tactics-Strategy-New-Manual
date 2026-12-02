@@ -1,5 +1,7 @@
 # Skyview Robotics kickoff workflow brief
 
+For the live 2027 event, follow the [2027 kickoff workflow](2027-kickoff-runbook.md) and its manual-only source boundary. This brief collects broader design notes and rehearsal context.
+
 ## Purpose and timing
 
 Skyview Robotics students on FRC teams 2811 StormBots and 9567 StormBreakers need a repeatable workflow they can understand, run, and improve each January. Tactics & Strategy has about 60 minutes from publication of the new manual to deliver materials for the larger Robot Design discussion. Robot Design begins after kickoff and continues throughout the weekend. The handoff supplies a shared starting point for gameplay, robot concepts, priorities, and experiments. Robot Design owns the design decisions.
@@ -17,6 +19,8 @@ Skyview Robotics students on FRC teams 2811 StormBots and 9567 StormBreakers nee
 Keep kickoff recommendations and rule claims distinct. FIRST's current manual, applicable Team Updates, and official Q&A govern rule claims. Record the revision and any official materials unavailable at the handoff. Mark unresolved interpretations and identify the decisions they affect. Historical manuals, team testimony, published results, and model estimates can inform recommendations with their evidence class and limits visible.
 
 ## Feature catalog and priorities
+
+Use the [feature valuation rubric and workbook](feature-valuation.md) to calculate numeric impact and effort estimates from cited inputs. Jeff Ahner reviews the numbers before they are used in the kickoff dashboard. Carry unresolved feature values in the written handoff until they can be reviewed.
 
 Use the [Robot Design whiteboard process](robot-feature-prioritization.md) to carry kickoff recommendations into the weekend discussion and capture the results of limited-budget student voting and the resulting decisions.
 
@@ -47,6 +51,8 @@ Rehearsal should include changing a goal weight and vote budget, then cutting a 
 The season file works offline in a browser without accounts, a server, or shared state. Provide import and export so students can retain work, move it between devices, or share a proposal with the student presenting. Keep the generation workflow, source data, and output structure understandable and editable by students.
 
 ## Proposed kickoff execution and rehearsal
+
+Follow the [analysis-to-dashboard workflow](analysis-to-dashboard.md) to produce a reviewed season analysis and a structured feature catalog before generating the HTML.
 
 Prepare the prompts, output formats, team profiles, and dashboard generator before kickoff. At release, register the manual and extract the game facts that drive decisions. Draft the recommendations and catalog from those facts, then verify high consequence claims such as point values, thresholds, eligibility, timing, legal field access, and robot limits. Flag unresolved items and generate both outputs from the same reviewed records. Deliver the pack and dashboard by minute 60. Deeper historical comparisons, scouting design, and event modeling can follow where useful.
 

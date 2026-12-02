@@ -94,6 +94,30 @@ html{scroll-padding-top:calc(var(--results-height,0px) + .5rem)}
 dialog{max-width:min(42rem,100% - 1.5rem);width:100%;max-height:90vh;overflow:auto;color:var(--text);background:var(--surface);border:1px solid var(--control);border-radius:12px;padding:1rem}
 dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.edit-grid label,.edit-one label{display:grid;gap:.2rem;font-weight:650}.edit-grid .full{grid-column:1/-1}.edit-grid input:not([type=checkbox]){width:100%}.edit-grid input[type=checkbox]{width:24px;min-height:24px;margin:.55rem .35rem}.edit-grid label.field{display:flex;align-items:center;min-height:44px;gap:.4rem}
 .error{color:var(--warning);font-weight:650}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+button.icon-button{display:inline-grid;place-items:center;width:44px;min-width:44px;padding:0}
+.icon{display:block;width:22px;height:22px}
+#theme .icon-sun,[data-theme="dark"] #theme .icon-moon{display:none}
+[data-theme="dark"] #theme .icon-sun{display:block}
+#strategy-dialog{width:min(55rem,100% - 1.5rem);max-width:none}
+#strategy-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.strategy-actions{padding:.3rem .2rem .55rem;border-bottom:1px solid var(--line)}
+#strategy-content{overflow:auto;margin:.5rem 0 0;padding:.4rem .3rem 1rem;scroll-padding:.4rem}
+.strategy-article{max-width:75ch;margin-inline:auto}
+.strategy-article p{margin:.6rem 0}
+.strategy-article h3{margin-top:1.3rem}
+.strategy-article h4{margin:.65rem 0 .1rem}
+.strategy-article p.strategy-meta{margin:.18rem 0;font-size:.9em}
+.strategy-article section{padding:.35rem 0;border-top:1px solid var(--line);margin-top:.65rem}
+#strategy-print{display:none}
+@media print{
+  body:has(#strategy-dialog[open]) > :not(#strategy-print){display:none!important}
+  body:has(#strategy-dialog[open]){background:white;color:black;font-size:11pt}
+  body:has(#strategy-dialog[open]) #strategy-print{display:block}
+  #strategy-print .strategy-article{max-width:none}
+  #strategy-print .muted,#strategy-print a{color:black}
+  #strategy-print h2,#strategy-print h3,#strategy-print h4{break-after:avoid}
+  #strategy-dialog::backdrop{display:none}
+}
 .help-steps{margin:0;padding-left:1.45rem}.help-steps li+li{margin-top:.65rem}
 [hidden]{display:none!important}
 @media(max-width:1100px){.layout{grid-template-columns:minmax(210px,1fr) minmax(0,2fr)}.analysis{grid-column:1/-1}.analysis .pad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}}
@@ -105,7 +129,14 @@ dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{di
 <a class="skip" href="#main">Skip to dashboard</a>
 <header class="top"><div class="wrap">
   <div class="brand"><span class="mark" aria-hidden="true">SV</span><span>Skyview Robotics</span></div>
-  <div class="row"><button id="help" type="button" aria-haspopup="dialog">How to use this</button><button id="theme" type="button" aria-pressed="false">Dark theme</button><button id="import" type="button">Import JSON</button><button id="export" type="button">Export JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+  <div class="row">
+    <button id="strategy" type="button" aria-haspopup="dialog">Game strategy explained</button>
+    <button id="help" type="button" aria-haspopup="dialog">How to use this</button>
+    <button id="theme" class="icon-button" type="button" aria-label="Dark theme" aria-pressed="false" title="Toggle light or dark theme"><svg class="icon icon-moon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13.4A9 9 0 1 1 10.6 3.1a7 7 0 0 0 10.3 10.3Z"/></svg><svg class="icon icon-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+    <button id="import" class="icon-button" type="button" aria-label="Import JSON" title="Import JSON"><svg class="icon icon-load" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5h6l2 2h10v13H3V7Z"/><path d="M12 10v6m-3-3 3 3 3-3"/></svg></button>
+    <button id="export" class="icon-button" type="button" aria-label="Export JSON" title="Export JSON"><svg class="icon icon-save" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l3 3v15H4Z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg></button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
 </div></header>
 <main id="main" class="wrap" tabindex="-1">
   <section class="hero" aria-labelledby="title">
@@ -175,8 +206,18 @@ dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{di
   <div id="status" class="sr" role="status"></div>
 </main>
 <footer class="site-footer">
-  <p class="wrap muted">This is a product of Skyview Robotics' Bureau of Tactics &amp; Strategy, Vancouver, Washington, USA | Version 00.011 | Last updated <time datetime="2026-12-01T14:42-08:00">12/01/2026 14:42</time></p>
+  <p class="wrap muted">This is a product of Skyview Robotics' Bureau of Tactics &amp; Strategy, Vancouver, Washington, USA | Version 00.014 | Last updated <time datetime="2026-12-02T09:48-08:00">12/02/2026 09:48</time></p>
 </footer>
+<div id="strategy-print"></div>
+<dialog id="strategy-dialog" aria-labelledby="strategy-dialog-title">
+  <div class="row strategy-actions">
+    <h2 id="strategy-dialog-title" class="grow" tabindex="-1" autofocus>Game strategy explained</h2>
+    <button id="strategy-print-button" class="icon-button" type="button" aria-label="Print game strategy" title="Print game strategy"><svg class="icon icon-print" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5m-12 9H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6Z"/><path d="M6 12h1"/></svg></button>
+    <button id="strategy-save" class="icon-button" type="button" aria-label="Save game strategy as Markdown" title="Save game strategy as Markdown"><svg class="icon icon-save" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l3 3v15H4Z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg></button>
+    <form method="dialog"><button type="submit">Close</button></form>
+  </div>
+  <div id="strategy-content" class="dialog-body" tabindex="0" role="region" aria-label="REBUILT game strategy guide"></div>
+</dialog>
 <dialog id="help-dialog" aria-labelledby="help-title">
   <h2 id="help-title" tabindex="-1" autofocus>How to use this</h2>
   <div class="dialog-body stack">
@@ -220,11 +261,11 @@ const priorities = ['Must', 'Should', 'Could', 'Won’t'];
 const seed = [
   ['intake','Ground FUEL intake','Intake','Must',10,[12,3,0,2,1],[],[],'Reliable floor pickup starts the scoring cycle. Measure capture and jam recovery in traffic.','p. 43 (FUEL staging and preload)'],
   ['buffer','Usable FUEL buffer','Storage','Should',8,[12,-2,-1,-1,0],['intake'],[],'Test how much FUEL can actually be filled and cleared during an active window.','pp. 44–45 (§6.4.1, HUB activation windows)'],
-  ['large','Expanded FUEL buffer','Storage','Could',11,[10,-3,-2,-1,-2],['buffer'],[],'More storage can help burst scoring if feed rate and packaging allow it.','pp. 44–45 (§6.4.1, HUB activation windows)'],
+  ['large','Expanded FUEL buffer (tall layout)','Storage','Could',11,[10,-3,-2,-1,-2],['buffer'],['trench'],'This candidate adds vertical storage and assumes the loaded robot exceeds the trench envelope. Compare a low-profile alternative separately.','pp. 25, 44–45 (§5.6, TRENCH clearance; §6.4.1, HUB activation windows)'],
   ['feed','Reliable FUEL feed','Scoring','Must',9,[12,1,0,1,4],['intake'],[],'Repeated delivery and jam recovery matter more than an isolated successful shot.','pp. 46–47 (§6.5, FUEL assessment and scoring)'],
   ['close','Close-range launcher','Scoring','Should',12,[15,0,0,2,3],['feed'],['turret'],'Simple candidate for repeatable scoring. Check contested approach and shot accuracy.','pp. 47, 65 (Table 6-4 and G407, FUEL scoring and launch zone)'],
   ['turret','Aimed mid-range launcher','Scoring','Could',18,[20,-1,0,5,-2],['feed'],['close'],'Alternative to the close launcher in this concept. Test integration time and delivered rate.','pp. 47, 65 (Table 6-4 and G407, FUEL scoring and launch zone)'],
-  ['trench','Trench clearance','Mobility','Should',8,[2,8,11,6,0],[],[],'A second route can shorten cycles or avoid defense. Measure loaded clearance and packaging cost.','p. 25 (§5.6, TRENCH clearance)'],
+  ['trench','Trench clearance','Mobility','Should',8,[2,8,11,6,0],[],['large'],'A second route can shorten cycles or avoid defense. Check the loaded robot envelope and exclude the tall storage layout.','p. 25 (§5.6, TRENCH clearance)'],
   ['bump','Stable bump crossing','Mobility','Should',7,[1,6,9,4,4],[],[],'Preserve route access when the trench is blocked. Test braking and loaded stability.','p. 25 (§5.5, BUMP dimensions)'],
   ['drive','Controllable acceleration','Mobility','Must',10,[1,12,13,5,5],[],[],'Measure controllability with a full load and simulate defensive traffic.','p. 25 (§§5.5–5.6, BUMP and TRENCH routes)'],
   ['auto','Repeatable AUTO FUEL routine','Autonomous','Should',9,[10,0,0,0,4],['feed','intake'],[],'AUTO FUEL affects first shift HUB order. Confirm the route with partners.','pp. 43–45, 47 (AUTO setup, HUB order, and Table 6-4)'],
@@ -237,6 +278,93 @@ const seed = [
   ['far','Dedicated long-range shooter','Scoring','Won’t',20,[6,0,0,3,-5],['feed'],['close'],'Defer a specialized scoring option until a dependable baseline is demonstrated.','pp. 47, 65 (Table 6-4 and G407, FUEL scoring and launch zone)']
 ];
 
+const strategyManualUrl = 'https://github.com/stormbots/Tactics-Strategy-New-Manual/blob/main/resources/frc/2026/2026GameManual.pdf';
+const strategyTitle = '2026 REBUILT game strategy explained';
+const strategyIntro = [
+  'This is Codex’s kickoff analysis of the REBUILT Game Manual, Team Update 22. It explains the original shortlist. Design priorities and test ideas are recommendations. Verify rules against the manual revision for the event.',
+  'REBUILT rewards a complete FUEL loop: collect, store, feed, and score while your HUB is active. Both HUBs are active in AUTO, the transition shift, and endgame. In the four alliance shifts, the AUTO FUEL leader’s HUB is inactive first. Plan what the robot does in its inactive windows and measure delivery during active ones (pp. 44–47).',
+  'Compare a reliable early season scoring loop with targeted late season upgrades. Treat scoring throughput, drive practice, and fault recovery as system tests. Evaluate qualification bonuses at the applicable event thresholds and playoff decisions by their effect on match points and alliance fit (pp. 47–48). The goal impacts below are illustrative values from the original shortlist.'
+];
+
+const strategyByFeature = {
+  intake: 'FUEL begins in several locations, and the robot can start with only the allowed preload. Ground pickup gives the robot another supply when a source or route is contested. Measure how quickly it can acquire and retain usable FUEL through turns and contact. An intake that loads faster but jams the feeder can lower full-cycle output.',
+  buffer: 'A usable buffer lets the robot collect while its HUB is inactive and release that inventory once its window opens. Size it around how much the robot can feed and score before the window closes. Include unusable volume and leftover FUEL when measuring capacity.',
+  large: 'This candidate trades trench access for vertical storage. The field opening is 22.25 inches tall, and the proposed loaded envelope is assumed to exceed it. Compare extra makes per shift against the time lost on alternate routes. A wider or otherwise low-profile buffer is a separate option that needs a packaging and throughput check.',
+  feed: 'An active-HUB point is earned by completing delivery. A feed that starves or jams wastes a limited scoring window. Run a series of loaded bursts using representative FUEL, record makes and interruptions, and time how quickly the driver can recover.',
+  close: 'A close-range design can reduce the number of aiming variables and give drivers a repeatable starting point. G407 still governs where the robot can launch into its own HUB. Compare the quicker aiming routine against the time and traffic cost of reaching a close scoring position.',
+  turret: 'An aimed mid-range option may give the driver more legal scoring positions and reduce some positioning delay. It adds controls, packaging, and calibration work. Compare actual makes per active window and downtime with the simpler launcher before choosing the more complex design.',
+  trench: 'The space under the TRENCH arm is 22.25 inches tall. A robot with enough loaded clearance gains another route between zones. Confirm clearance with tolerances, ramp transitions, and all relevant mechanism positions. This route conflicts with the seeded tall buffer. Compare the route benefit against any loss in usable storage or shooter layout. A larger low-profile buffer remains a candidate if measurements confirm it fits.',
+  bump: 'A robot that can cross the BUMP reliably has another option when the TRENCH is congested. Compare a loaded crossing with the alternate path, including braking, wheel slip, and how quickly the robot can collect or shoot afterward.',
+  drive: 'Fast acceleration helps only when the driver can keep the robot on its route. A full FUEL load and BUMP transitions can change traction and stability. Measure repeatable route time, stopping distance, and recovery after traffic rather than peak speed alone.',
+  auto: 'FUEL scored in AUTO earns points and determines which alliance HUB is inactive in shift 1. A reliable opening also gives the alliance a known starting position for transition. Practice compatible starts with partners and keep a simpler routine for cases where paths conflict.',
+  climb: 'LEVEL 1 is worth 15 points in AUTO, with a two-robot alliance limit, or 10 in TELEOP. The endgame also gives both alliances an active HUB, so climbing consumes time the robot could use to score FUEL. Compare expected climb points after failures with the expected FUEL makes in the same time.',
+  high: 'LEVEL 2 and LEVEL 3 can be worth 20 or 30 TELEOP points, and alliance TOWER points count toward the 50-point TRAVERSAL threshold. Plan an upgrade only when the added climb result is reliable enough to justify lost scoring time and engineering effort. Check access with partners at the TOWER.',
+  shift: 'HUB lights and field management data communicate the active sequence. A driver cue can help teams decide when to stage FUEL, shoot, or reposition without losing attention during a shift change. Compare the cue with a trained operator callout and keep a fallback if the signal is unavailable.',
+  defend: 'A robot can contribute by delaying legal opponent routes while its own HUB is inactive, especially with stronger scoring partners. Practice clean exits and watch pinning, contact, and gameplay restriction rules. Include penalty cost and any disruption to your partners when judging value.',
+  pass: 'Moving FUEL toward a partner may add value when direct scoring is unavailable. Check the launch-zone rule for HUB scoring and the restrictions on handling freshly released HUB FUEL. Count what the receiving robot actually converts, including time and traffic costs.',
+  repair: 'Access to wear items can shorten turnaround after jams or damage. I104 governs changes that can require reinspection and lists exceptions. Work out which replacement is practical and legal between matches, then time a repair with the robot fully assembled.',
+  far: 'A dedicated long-range shooter may offer another legal angle, but its payoff depends on makes under traffic, aim time, and competition for space and labor. Establish a reliable baseline first. Revisit this option only if a controlled comparison shows enough extra delivery from legal positions.'
+};
+
+const seedGoalNames = ['Scoring output','Speed','Maneuverability','Defense resilience','Reliability'];
+
+function strategyEntries() {
+  const names = new Map(seed.map(([id,name]) => [id,name]));
+  const describe = ids => ids.length ? ids.map(id => names.get(id) ?? id).join(' · ') : 'None listed';
+  return seed.map(([id,name,family,priority,,values,requires,conflicts,reason,cite]) => {
+    const relatedConflicts = new Set(conflicts);
+    for (const [otherId,,,,,,,otherConflicts] of seed) {
+      if (otherConflicts.includes(id)) relatedConflicts.add(otherId);
+    }
+    return {
+      name,family,priority,reason,cite,analysis:strategyByFeature[id],
+      dependencies:describe(requires),
+      tradeoffs:describe([...relatedConflicts]),
+      impacts:seedGoalNames.map((goal,index) => goal + ': ' + signed(values[index])).join(' · ')
+    };
+  });
+}
+
+function strategyMetadata(...fields) {
+  const line = element('p',undefined,'strategy-meta');
+  fields.forEach(([label,value],index) => {
+    if (index) line.append(' | ');
+    line.append(element('strong',label + ': '),value);
+  });
+  return line;
+}
+
+function buildStrategyArticle() {
+  const article = element('article',undefined,'strategy-article');
+  article.append(element('h2',strategyTitle));
+  for (const paragraph of strategyIntro) article.append(element('p',paragraph));
+  const source = element('a','Open the archived 2026 REBUILT Game Manual (TU22)');
+  source.href = strategyManualUrl;
+  article.append(source,element('h3','Why each feature is on the shortlist'));
+  for (const {name,family,priority,reason,cite,analysis,dependencies,tradeoffs,impacts} of strategyEntries()) {
+    const section = element('section');
+    section.append(element('h4',name),element('p',family + ' · Initial priority: ' + priority,'muted'),
+      element('p',analysis),element('p',reason),
+      strategyMetadata(['Dependent on',dependencies],['Conflicts with',tradeoffs]),
+      strategyMetadata(['Goal impacts',impacts]),
+      element('p','Manual context: ' + cite + '.','muted strategy-meta'));
+    article.append(section);
+  }
+  return article;
+}
+
+function strategyMarkdown() {
+  const lines = ['# ' + strategyTitle,'',...strategyIntro.flatMap(paragraph => [paragraph,'']),
+    '[Archived 2026 REBUILT Game Manual (TU22)](' + strategyManualUrl + ')','','## Why each feature is on the shortlist',''];
+  for (const {name,family,priority,reason,cite,analysis,dependencies,tradeoffs,impacts} of strategyEntries()) {
+    lines.push('### ' + name,'','**' + family + ' · Initial priority: ' + priority + '**','',
+      analysis,'',reason,'',
+      '**Dependent on:** ' + dependencies + ' | **Conflicts with:** ' + tradeoffs,
+      '**Goal impacts:** ' + impacts,'','Manual context: ' + cite + '.','');
+  }
+  return lines.join('\n');
+}
+
 const humanOrigins = ['Student', 'Mentor'];
 const featureOrigins = [...humanOrigins, 'Codex', 'Unspecified'];
 const seedReferences = new Map(seed.map(([id,,,,,,,,,cite]) => [id,cite]));
@@ -248,7 +376,7 @@ function citedRationale(reason,cite) {
 
 function initialState(team) {
   const senior = team === '2811';
-  const goals = ['Scoring output','Speed','Maneuverability','Defense resilience','Reliability']
+  const goals = seedGoalNames
     .map((name, index) => ({id:'g' + index, name, weight:(senior ? [9,5,6,7,8] : [7,4,5,5,10])[index], floor:0}));
   const features = seed.map(([id,name,family,priority,hours,values,requires,conflicts,reason,cite]) => ({
     id,name,family,priority,hours,requires:[...requires],conflicts:[...conflicts],
@@ -432,6 +560,7 @@ function renderFeatures() {
     const kickoffPriority = seed.find(([id]) => id === item.id)?.[3];
     if (kickoffPriority && kickoffPriority !== item.priority) facts.push('Kickoff priority: ' + kickoffPriority);
     if (item.requires.length) facts.push('Needs: ' + item.requires.map(nameOf).join(', '));
+    if (item.conflicts.length) facts.push('Conflicts with: ' + item.conflicts.map(nameOf).join(', '));
     if (item.tally) facts.push('Team votes: ' + item.tally);
     const controls = element('div',undefined,'row');
     const include = button(selected.has(item.id) ? 'In concept' : 'Include', () => {
@@ -909,11 +1038,29 @@ $('theme').addEventListener('click',() => {
   themeOverridden = true;
   setTheme(document.documentElement.dataset.theme !== 'dark');
 });
-$('export').addEventListener('click',() => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+function saveFile(filename,content,type) {
+  const url = URL.createObjectURL(new Blob([content],{type}));
   const download = element('a');
-  download.href = url; download.download = 'rebuilt-' + state.team + '-design.json';
-  download.click(); setTimeout(() => URL.revokeObjectURL(url),1000);
+  download.href = url;
+  download.download = filename;
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+$('strategy').addEventListener('click',() => {
+  const guide = buildStrategyArticle();
+  $('strategy-content').replaceChildren(guide);
+  $('strategy-print').replaceChildren(guide.cloneNode(true));
+  $('strategy-dialog').showModal();
+  $('strategy-content').scrollTop = 0;
+});
+$('strategy-dialog').addEventListener('close',() => $('strategy').focus());
+$('strategy-print-button').addEventListener('click',() => window.print());
+$('strategy-save').addEventListener('click',() => {
+  saveFile('2026-rebuilt-game-strategy.md',strategyMarkdown(),'text/markdown;charset=utf-8');
+  announce('Game strategy exported as Markdown.');
+});
+$('export').addEventListener('click',() => {
+  saveFile('rebuilt-' + state.team + '-design.json',JSON.stringify(state,null,2),'application/json');
   announce('Design snapshot exported.');
 });
 $('import').addEventListener('click',() => $('file').click());
