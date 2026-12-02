@@ -25,7 +25,7 @@ Use team requirements prepared before kickoff as labeled design inputs after the
 
 ## Analysis and independent review
 
-Use one kickoff command with saved checkpoints and individually rerunnable stages. The operator can inspect the completed analysis before triggering downstream generation. Use a separate Codex review context that checks the saved analysis directly against the manual. Save what was checked, what changed, and what remains open. Mentors address flagged issues before those findings guide design. The independent review gates the analysis. Jeff’s later numeric review gates use of design estimates.
+Use one kickoff command with saved checkpoints and individually rerunnable stages. The [operator guide](../kickoff/README.md) starts from the GitHub repository, including when a student opens an empty workspace. The operator can inspect the completed analysis before triggering downstream generation. Use a separate Codex review context that checks the saved analysis directly against the manual. Save what was checked, what changed, and what remains open. Mentors address flagged issues before those findings guide design. The independent review gates the analysis. Jeff’s later numeric review gates use of design estimates.
 
 Cover **everything that could change a robot or gameplay decision**, including field geometry and access, match flow, scoring and ranking thresholds, legal actions, robot limits, penalties, and relevant inspection rules. Keep a manual section index with coverage and reasons for exclusions. Cite exact pages and section, rule, or table identifiers. Distinguish verified rules, derived conclusions, assumptions, and unknowns.
 

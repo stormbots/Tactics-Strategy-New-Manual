@@ -1,18 +1,40 @@
 # Run the kickoff agent package
 
-Open this repository in Codex Desktop using the prepared Cloud environment. The package includes an operator skill, two Codex agent roles, prompts you can use directly, and a checkpoint tool. Required command-line tools are Python 3.11 or later, Git, and Poppler's `pdfinfo` and `pdftotext`. Use a PDF viewer or `pdftoppm` when the analysis needs a drawing or a table that the text extraction missed.
+GitHub is the source for the kickoff package and archived manuals. Codex executes the workflow in a working checkout it can create from GitHub. An empty workspace is a supported starting point. The package includes an operator skill, two agent roles, prompts you can use directly, and a checkpoint tool. Required tools are Python 3.11 or later, Git, and Poppler's `pdfinfo` and `pdftotext`. Use a PDF viewer or `pdftoppm` when the analysis needs a drawing or a table that text extraction missed.
 
-## Start a rehearsal
+## Start a rehearsal from GitHub
 
-In a new repository thread, enter:
+Paste the following into a new Codex thread. It works with a blank workspace. The runner records the checked-out Git commit and pins the exact manual bytes in the run manifest.
 
 ```text
-$frc-kickoff Rehearsal for season 2026, run rebuilt-rehearsal-1.
-Use resources/frc/2026/2026GameManual.pdf, TU22.
-Run the manual-only analysis and independent review. Stop at the reviewed analysis checkpoint.
+Run a rehearsal of Skyview Robotics' FRC kickoff workflow for season 2022,
+run ID rapid-react-rehearsal-1. Get the workflow and PDF from GitHub.
+Do not assume an existing checkout or a registered $frc-kickoff skill.
+
+Repository: https://github.com/stormbots/Tactics-Strategy-New-Manual.git
+Ref: main
+Workflow instructions:
+https://github.com/stormbots/Tactics-Strategy-New-Manual/blob/main/.agents/skills/frc-kickoff/SKILL.md
+Only game source:
+https://github.com/stormbots/Tactics-Strategy-New-Manual/blob/main/resources/frc/2022/2022FRCGameManual.pdf
+
+If the repository is missing or stale, clone main into a fresh writable
+directory. A shallow sparse checkout can fetch .agents, .codex, kickoff,
+tools, and resources/frc/2022. Verify that the workflow and manual are
+present and record the Git commit. Run the workflow from that checkout.
+
+Identify the manual as the archived RAPID REACT PDF with PDF metadata
+dated 2022-04-12. No printed revision was found. Run the manual-only deep
+analysis and independent Codex review. Record elapsed time by stage and
+report review holds. If a fresh reviewer cannot be launched, save the
+review checkpoint and give me the new-thread reviewer prompt.
+
+Stop at the reviewed analysis checkpoint, or mark independent review
+pending if it could not run. Save rehearsal outputs in the working
+checkout. Do not push them to GitHub.
 ```
 
-If the skill is unavailable, start with: “Read and follow `.agents/skills/frc-kickoff/SKILL.md` in this repository,” then give the same instructions. The workflow uses only the selected manual for game facts. Use a different season, manual path, and run ID for the other rehearsal.
+To rehearse another game, change the season, run ID, manual URL, sparse-checkout path, and manual revision or release identifier together. If a suitable current checkout is already open in Codex, `$frc-kickoff` can start the same workflow directly.
 
 ## Start on kickoff day
 
@@ -21,7 +43,11 @@ If the skill is unavailable, start with: “Read and follow `.agents/skills/frc-
 3. Keep the run open until the coordinator reports saved analysis paths and the independent review status. Hand off the verified written material if the dashboard or mentor approval takes longer.
 
 ```text
-$frc-kickoff Live kickoff for season 2027, run kickoff-release-1.
+Live kickoff for season 2027, run kickoff-release-1.
+Get main from https://github.com/stormbots/Tactics-Strategy-New-Manual.git.
+Clone it into a writable directory if you do not already have a current
+checkout. Read .agents/skills/frc-kickoff/SKILL.md from that checkout and
+follow it even if the skill command is unavailable.
 Use the attached unlocked official manual, revision [revision or release identifier].
 Archive the PDF and update and publish only the manual index and PDF to GitHub.
 Run the manual-only analysis and independent review. Stop at the reviewed analysis checkpoint.
