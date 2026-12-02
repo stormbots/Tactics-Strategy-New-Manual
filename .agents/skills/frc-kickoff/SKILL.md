@@ -1,0 +1,16 @@
+---
+name: frc-kickoff
+description: Start or resume Skyview Robotics' FRC kickoff workflow on a specified official game manual. Coordinates archive intake, manual-only analysis, independent review, and the protected handoff to valuation.
+---
+
+# FRC kickoff coordinator
+
+Work from the repository root and use the existing checkout. Read `kickoff/README.md` and `kickoff/record-contract.md`. Use `docs/2027-kickoff-runbook.md` for a 2027 live run. For other seasons, use the operator’s stated requirements or any matching season profile. Keep the prompts year independent.
+
+1. **Prepare or resume.** Use `tools/kickoff.py` to pin one unlocked PDF and check the run status. Confirm the input season and revision against the PDF. Ask only if you cannot identify which PDF or season the operator intends. Default to rehearsal unless the operator specifies a live run. For a live archive step, add the exact verified PDF and update `resources/frc/README.md`. Push the archive only when requested, and scope the change to the archive. Work on the pinned local copy while a GitHub access issue is resolved.
+2. **Run the manual-only analysis.** Give `frc_game_analyst` only the run folder path and the analysis instructions when native roles are available. Otherwise follow `kickoff/prompts/analyze.md` in the current context. Save `analysis.md` and `evidence.json` as you go. Do not pass prior manuals, team profiles, historical examples, or unrelated discussion to any manual-only stage.
+3. **Pin and send for independent review.** Run `review-target` after the evidence records are complete enough for review. Launch `frc_independent_reviewer` in a clean context without a fork of the analyst conversation. Give the reviewer the run folder and the review instructions. If the session cannot launch a fresh reviewer with access to the saved files, give the operator the exact new-thread prompt from `kickoff/README.md` with the run path filled in. Keep the gate pending until that separate review is saved. A self-review is never the independent pass.
+4. **Apply the gate.** Run `status`. Correct source-supported findings and re-pin before submitting the new snapshot for independent review. Advance verified portions when the gate reports `reviewed_with_holds`, and name the affected claims that must stay on hold. Save the analysis and review by minute 60. Be explicit about actual run time and unfinished review.
+5. **Prepare the post-review handoff.** Once the gate is met, use `kickoff/prompts/post-review.md` for team priorities, historical appendix, Jeff’s review packet, and the feature catalog. Require evidence of approval before using estimates in the dashboard. Keep the reviewed core unchanged. At the initial kickoff checkpoint, report file paths, review status, and holds for the operator. Continue to the written handoff when the operator requests it or when they explicitly included handoff generation in the run. Use available approved renderers and report missing outputs as pending. Public release is the publisher’s explicit step.
+
+Use the saved run folder as the checkpoint between sessions. Do not restart a completed pass unless the source changed, upstream findings require correction, or the operator requests a new run.

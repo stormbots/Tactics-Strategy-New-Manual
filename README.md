@@ -4,6 +4,10 @@ A tool to help strategists quickly and effectively digest a new FRC game manual 
 
 [Historical FIRST Robotics Competition manuals and field drawings](resources/frc/README.md)
 
+[Run the kickoff agent package](kickoff/README.md)
+
+[Reusable kickoff system design](docs/kickoff-system-design.md)
+
 [2027 kickoff workflow](docs/2027-kickoff-runbook.md)
 
 [Kickoff workflow brief and 2026 lessons](docs/kickoff-workflow.md)
