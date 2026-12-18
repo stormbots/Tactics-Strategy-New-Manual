@@ -1,0 +1,39 @@
+{
+  "run": ".kickoff-runs/2023/charged-up-2026-12-17",
+  "manual": {
+    "file": "manual.pdf",
+    "original_filename": "2023FRCGameManual.pdf",
+    "revision": "CHARGED UP archived 2023 English PDF, created and modified 2023-04-11 11:18:39 PDT (metadata). No manual-wide revision found.",
+    "sha256": "b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8",
+    "pdf_pages": 142,
+    "archive_path": "resources/frc/2023/2023FRCGameManual.pdf",
+    "archive_commit": "34a25086dc449499b9416cfb2526b3f4da671e6c",
+    "printed_section_versions_by_pdf_page": {
+      "1-5": null,
+      "6-13": "V1",
+      "14-16": "V0",
+      "17-42": "V9",
+      "43-51": "V4",
+      "52-62": "V12",
+      "63-73": "V8",
+      "74-111": "V11",
+      "112-115": "V2",
+      "116-136": "V9",
+      "137-142": "V2"
+    }
+  },
+  "stage": "reviewed_with_holds",
+  "claims": 141,
+  "held_claim_ids": [
+    "AUTODEC",
+    "CYCLEDEC",
+    "FITDEC",
+    "FULLDEC",
+    "JOINTDEC",
+    "Q-AUTO",
+    "Q-CYCLE",
+    "Q-FIT",
+    "Q-JOINT"
+  ],
+  "corrections": []
+}

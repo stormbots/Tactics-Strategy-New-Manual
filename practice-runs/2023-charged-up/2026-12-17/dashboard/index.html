@@ -1,0 +1,2836 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Design Dashboard · Skyview Robotics</title>
+<script>
+const deviceTheme = window.matchMedia('(prefers-color-scheme: dark)');
+document.documentElement.dataset.theme = deviceTheme.matches ? 'dark' : 'light';
+</script>
+<style>
+/* Approved dashboard style: see STYLE.md. Palette from the Skyview installer at a31c94b. */
+:root{color-scheme:light;--text:#172b4d;--canvas:#f4f6f8;--surface:#ffffff;--sidebar:#eaf0f5;--muted:#4b5f76;--line:#d6dfe7;--control:#74859a;--selected:#d9e3ee;--subtle:#edf2f7;--link:#234f7c;--focus:#1476bd;--primary:#172b4d;--primary-text:#ffffff;--success:#246249;--warning:#8e501e;--warning-surface:#fff7ef;--progress:#274e75;--track:#d3dde8;--notice:#eaf2fa}
+[data-theme="dark"]{color-scheme:dark;--text:#e8eef5;--canvas:#101c2e;--surface:#18283f;--sidebar:#142238;--muted:#b9c7d8;--line:#435771;--control:#8296af;--selected:#314967;--subtle:#21344e;--link:#b3d5fa;--focus:#9cd3ff;--primary:#c9d9ed;--primary-text:#142238;--success:#8bd9b0;--warning:#f4bc88;--warning-surface:#3c2e24;--progress:#b2cbe8;--track:#435771;--notice:#203650}
+*{box-sizing:border-box}
+body{margin:0;font:1rem/1.5 "Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--canvas)}
+h1,h2,h3,p{margin:0} h1,h2,h3{line-height:1.2} h1{font-size:clamp(2rem,5vw,3.25rem);letter-spacing:-.045em} h2{font-size:1.32rem} h3{font-size:1.04rem}
+p,li,label,summary{overflow-wrap:anywhere} a{color:var(--link);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,input:not([type=range]),select,textarea{min-height:44px;border:1px solid var(--control);border-radius:7px;background:var(--surface);padding:.45rem .65rem;max-width:100%}
+button{cursor:pointer;font-weight:650} button:hover{background:var(--subtle)} button[aria-pressed=true]{background:var(--selected);box-shadow:inset 0 -3px var(--progress)}
+button.primary{background:var(--primary);color:var(--primary-text);border-color:var(--primary)} button.primary:hover{text-decoration:underline} button:disabled{opacity:.7;cursor:default}
+input[type=number]{width:5.5rem} textarea{width:100%}
+.skip{position:absolute;left:1rem;top:.5rem;transform:translateY(-150%);background:var(--surface);padding:.55rem;z-index:4}.skip:focus{transform:none}
+.wrap{width:min(1380px,100% - 2rem);margin:auto}
+.top{background:var(--sidebar);border-bottom:1px solid var(--line)}
+.top .wrap,.row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}
+.top .wrap{justify-content:space-between;padding:.75rem 0}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:750}
+.mark{display:grid;place-items:center;width:42px;height:42px;border-radius:9px;background:var(--primary);color:var(--primary-text);font-weight:800}
+.muted,small{color:var(--muted)} small{font-size:.86rem} .grow{flex:1;min-width:0}
+.hero{padding:2rem 0 1.15rem}.hero p{margin:.55rem 0 1.15rem}.setup{padding:.65rem .9rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;justify-content:space-between}
+.field{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}.field label{font-weight:650}
+.facts{margin-bottom:1.1rem;border:1px solid var(--line);border-radius:10px;background:var(--notice);padding:.4rem .9rem}
+summary{cursor:pointer;font-weight:700;min-height:44px;padding:.55rem 0}
+.facts ul{margin:.2rem 0 1rem;padding-left:1.4rem}
+.layout{display:grid;grid-template-columns:minmax(250px,1fr) minmax(390px,2fr) minmax(245px,1fr);gap:1rem;align-items:start;margin-bottom:1.5rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0}
+.pad{padding:1rem}.panel-head{padding:1rem;border-bottom:1px solid var(--line)} .panel-head p{margin-top:.35rem}
+.stack{display:grid;gap:.8rem}.subhead{margin-top:1.05rem}
+.goal{padding:.65rem 0;border-bottom:1px solid var(--line)}
+.goal input[type=range]{display:block;width:100%;min-height:34px;accent-color:var(--progress);margin:0}
+.value{font-variant-numeric:tabular-nums;font-weight:750}
+.filters{padding:.7rem 1rem;border-bottom:1px solid var(--line);background:var(--subtle)}
+.feature{padding:.85rem 1rem;border-bottom:1px solid var(--line);display:grid;gap:.4rem}
+.feature:last-child{border-bottom:0}.feature .row{justify-content:space-between}
+.tag{background:var(--subtle);border-radius:5px;padding:.16rem .42rem;font-weight:650;font-size:.82rem}
+.tag.must{background:var(--selected)}
+.empty{padding:1rem}
+.tile{padding:.65rem;border-radius:8px;background:var(--subtle)}
+.tile strong{font-size:1.45rem}.metric{background:var(--track);height:.42rem;border-radius:9px;overflow:hidden;margin:.35rem 0}
+.metric i{display:block;height:100%;background:var(--progress)}
+.warn{background:var(--warning-surface);color:var(--warning);padding:.75rem;border-radius:8px;border:1px solid var(--warning)}
+.good{color:var(--success)}
+#allocation ol,#issues ul{margin:.35rem 0;padding-left:1.25rem}
+.alloc-note{display:block;margin-bottom:.45rem}
+html{scroll-padding-top:calc(var(--results-height,0px) + .5rem)}
+.results{position:sticky;top:0;z-index:3;margin-bottom:1.1rem}
+.results > summary{padding:.65rem 1rem;background:var(--sidebar);border-radius:11px}
+.results[open] > summary{border-bottom:1px solid var(--line);border-radius:11px 11px 0 0}
+.results > summary h2{display:inline;font-size:1.25rem}
+.results-content{max-height:calc(46vh - 44px);max-height:calc(46dvh - 44px);min-height:2.75rem;overflow:auto;scroll-padding:.4rem}
+.results .pad{padding:.65rem 1rem}
+.results-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(225px,1fr);gap:.65rem 1rem}
+.chart-legend{list-style:none;margin:.2rem 0 .35rem;padding:0;font-size:.86rem;gap:.2rem .9rem}
+.chart-legend li{display:flex;align-items:center;gap:.35rem;overflow-wrap:anywhere;min-width:0}
+.chart-swatch{display:inline-block;flex:none;width:.9rem;height:.55rem;background:var(--progress);border-radius:2px}
+.chart-swatch.compare{width:4px;height:.85rem;background:var(--text);border:1px solid var(--surface)}
+.chart-goal{display:grid;grid-template-columns:minmax(8rem,1fr) minmax(0,2.5fr) minmax(5.25rem,auto);gap:.45rem;align-items:center;padding:.22rem 0}
+.chart-goal h4{margin:0;font-size:.92rem;overflow-wrap:anywhere}
+.goal-values{display:flex;justify-content:flex-end;gap:.45rem;font-size:.86rem}
+.chart-track{position:relative;height:.58rem;border-radius:4px;background:var(--track)}
+.results{--meter-low:#a02f31;--meter-mid:#b27d00;--meter-high:#246249}
+[data-theme="dark"] .results{--meter-low:#ff8588;--meter-mid:#f3cb55;--meter-high:#8bd9b0}
+.goal-meter{height:.8rem}
+.chart-swatch:not(.compare){background:linear-gradient(90deg,var(--meter-low),var(--meter-mid),var(--meter-high))}
+.goal-meter::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(to right,transparent 0,transparent calc(20% - 1px),var(--surface) calc(20% - 1px),var(--surface) 20%);pointer-events:none}
+.goal-meter.diverging::before{content:"";position:absolute;z-index:2;left:50%;height:100%;border-left:1px solid var(--text)}
+.chart-fill{position:absolute;inset-block:0;background:var(--progress);border-radius:3px}
+.chart-fill.compare{background:transparent;border:2px solid var(--progress)}
+.goal-meter .chart-fill{background:var(--meter-color,var(--meter-low));transition:left .16s ease-out,width .16s ease-out,background-color .16s ease-out}
+.goal-marker{position:absolute;z-index:3;inset-block:-2px;width:4px;background:var(--text);border:1px solid var(--surface);border-radius:2px;transform:translateX(-50%);transition:left .16s ease-out}
+.chart-note{margin-top:.18rem;font-size:.86rem}
+.cost-row + .cost-row{margin-top:.3rem}
+.cost-row .chart-track{margin-top:.2rem}
+.budget-mark{position:absolute;top:-2px;bottom:-2px;border-left:2px solid var(--text)}
+@media(max-width:760px){.results-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.chart-goal{grid-template-columns:minmax(0,1fr) auto;gap:.14rem .4rem}.chart-goal .goal-meter{grid-row:2;grid-column:1/-1}.chart-goal .goal-values{grid-row:1;grid-column:2}}
+@media(prefers-reduced-motion:reduce){.goal-meter .chart-fill,.goal-marker{transition:none}}
+@media(forced-colors:active){.chart-track{border:1px solid CanvasText}.chart-fill,.goal-meter .chart-fill,.chart-swatch,.chart-swatch:not(.compare){forced-color-adjust:none;background:Highlight}.chart-fill.compare{background:Canvas;border-color:Highlight}.goal-marker,.chart-swatch.compare{forced-color-adjust:none;background:CanvasText;border-color:Canvas}}
+.draft-note{padding:0 0 1.4rem}
+.site-footer{padding:.8rem 0;background:var(--sidebar);border-top:1px solid var(--line);font-size:.86rem}
+dialog{max-width:min(42rem,100% - 1.5rem);width:100%;max-height:90vh;overflow:auto;color:var(--text);background:var(--surface);border:1px solid var(--control);border-radius:12px;padding:1rem}
+dialog::backdrop{background:#101c2eb5}.dialog-body{margin:.85rem 0}.edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.edit-grid label,.edit-one label{display:grid;gap:.2rem;font-weight:650}.edit-grid .full{grid-column:1/-1}.edit-grid input:not([type=checkbox]){width:100%}.edit-grid input[type=checkbox]{width:24px;min-height:24px;margin:.55rem .35rem}.edit-grid label.field{display:flex;align-items:center;min-height:44px;gap:.4rem}
+.error{color:var(--warning);font-weight:650}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+button.icon-button{display:inline-grid;place-items:center;width:44px;min-width:44px;padding:0}
+.icon{display:block;width:22px;height:22px}
+#theme .icon-sun,[data-theme="dark"] #theme .icon-moon{display:none}
+[data-theme="dark"] #theme .icon-sun{display:block}
+#strategy-dialog{width:min(55rem,100% - 1.5rem);max-width:none}
+#strategy-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.strategy-actions{padding:.3rem .2rem .55rem;border-bottom:1px solid var(--line)}
+#strategy-content{overflow:auto;margin:.5rem 0 0;padding:.4rem .3rem 1rem;scroll-padding:.4rem}
+.strategy-article{max-width:75ch;margin-inline:auto}
+.strategy-article p{margin:.6rem 0}
+.strategy-article h3{margin-top:1.3rem}
+.strategy-article h4{margin:.65rem 0 .1rem}
+.strategy-article p.strategy-meta{margin:.18rem 0;font-size:.9em}
+.strategy-article section{padding:.35rem 0;border-top:1px solid var(--line);margin-top:.65rem}
+#strategy-print{display:none}
+@media print{
+  body:has(#strategy-dialog[open]) > :not(#strategy-print){display:none!important}
+  body:has(#strategy-dialog[open]){background:white;color:black;font-size:11pt}
+  body:has(#strategy-dialog[open]) #strategy-print{display:block}
+  #strategy-print .strategy-article{max-width:none}
+  #strategy-print .muted,#strategy-print a{color:black}
+  #strategy-print h2,#strategy-print h3,#strategy-print h4{break-after:avoid}
+  #strategy-dialog::backdrop{display:none}
+}
+.help-steps{margin:0;padding-left:1.45rem}.help-steps li+li{margin-top:.65rem}
+[hidden]{display:none!important}
+@media(max-width:1100px){.layout{grid-template-columns:minmax(210px,1fr) minmax(0,2fr)}.analysis{grid-column:1/-1}.analysis .pad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}}
+@media(max-width:680px){.layout{grid-template-columns:1fr}.analysis .pad,.edit-grid{grid-template-columns:1fr}.wrap{width:calc(100% - 1.25rem)}.hero{padding-top:1.25rem}.top .wrap{align-items:flex-start}}
+@media(forced-colors:active){.metric i{background:Highlight}.tag,.tile{border:1px solid CanvasText}}
+
+#issues{display:grid;gap:.6rem}#issues h3:not(:first-child){padding-top:.5rem;border-top:1px solid var(--line)}
+.feature details p{margin:.55rem 0}.strategy-actions h2{flex-basis:13rem}#features-title{overflow-wrap:anywhere}
+@media(max-width:680px){.strategy-actions h2{flex-basis:100%}.panel-head .grow{flex-basis:100%}}
+.feature,.tile,.strategy-article,.stack,.stack>*{min-width:0;overflow-wrap:anywhere}
+.feature h3{flex-basis:55%}
+.feature details>summary{font-size:.92rem}
+#goal-chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+#goal-chart section{border-left:4px solid var(--line);padding-left:.7rem}
+#goal-chart .chosen{border-color:var(--progress)}
+#goal-chart small{display:block}
+@media(max-width:680px){.results{position:static}#goal-chart{grid-template-columns:1fr}.results-content{max-height:none}.stack,.feature{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to dashboard</a>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="mark" aria-hidden="true">SV</span><span>Skyview Robotics</span></div>
+  <div class="row">
+    <button id="strategy" type="button" aria-haspopup="dialog">Game strategy explained</button>
+    <button id="help" type="button" aria-haspopup="dialog">How to use this</button>
+    <button id="theme" class="icon-button" type="button" aria-label="Dark theme" aria-pressed="false" title="Toggle light or dark theme"><svg class="icon icon-moon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13.4A9 9 0 1 1 10.6 3.1a7 7 0 0 0 10.3 10.3Z"/></svg><svg class="icon icon-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+    <button id="import" class="icon-button" type="button" aria-label="Import JSON" title="Import JSON"><svg class="icon icon-load" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5h6l2 2h10v13H3V7Z"/><path d="M12 10v6m-3-3 3 3 3-3"/></svg></button>
+    <button id="export" class="icon-button" type="button" aria-label="Export JSON" title="Export JSON"><svg class="icon icon-save" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l3 3v15H4Z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg></button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+  <section class="hero" aria-labelledby="title">
+    <h1 id="title">Robot design dashboard</h1>
+    <p class="muted">2023 CHARGED UP · Compare concepts and budget your votes</p>
+    <div class="row setup">
+      <div class="field"><label for="team">Team profile</label><select id="team"><option value="2811">2811 · StormBots</option><option value="9567">9567 · StormBreakers</option></select></div>
+      <div class="field"><label for="concept">Concept</label><select id="concept"></select></div>
+      <span class="tag">Manual voting · Numeric approval pending</span>
+    </div>
+  </section>
+  <details id="live-results" class="panel results" open>
+    <summary><h2 id="results-title">Concept comparison</h2></summary>
+    <div class="results-content" role="region" aria-labelledby="results-title" tabindex="0">
+      <div class="pad results-grid">
+        <div id="goal-chart"></div>
+        <section class="tile" aria-labelledby="effort-title"><h3 id="effort-title">Decision limits</h3><p>Jeff’s approval is pending. Build totals, weighted scores and suggested votes are disabled. A hold blocks commitment, even with votes.</p></section>
+      </div>
+    </div>
+  </details>
+  <details class="facts">
+    <summary>CHARGED UP rules and strategy</summary>
+    <ul id="rules"></ul>
+    <p><a id="source">Archived manual · 2023-04-11 PDF (online)</a></p>
+  </details>
+  <div class="layout">
+    <section class="panel" aria-labelledby="goals-title">
+      <div class="panel-head"><h2 id="goals-title">Design goals</h2><p class="muted">Set weights for discussion only. Voting limits apply across both concepts for this team.</p></div>
+      <div class="pad">
+        <div id="goals"></div>
+        <button id="add-goal" class="subhead" type="button">Add goal</button>
+        <div class="stack subhead">
+          <h3 id="round-heading">Voting round 1</h3>
+          <div class="field"><label for="budget">My votes this round</label><input id="budget" type="number" min="0" max="100" step="1" aria-describedby="budget-help"></div>
+          <small id="budget-help">Use the announced budget. Reducing either limit trims excess votes in entry order.</small>
+          <div class="field"><label for="cap">Max per item</label><input id="cap" type="number" min="1" max="100" step="1"></div>
+          <div class="stack tile"><h3>Manual ballot</h3><p id="vote-summary" role="status"></p><div id="allocation">Vote suggestions disabled pending numeric approval.</div><button id="apply" disabled type="button">Apply suggestions</button><button id="clear" type="button">Clear my votes</button></div>
+          <small>Enter team totals for this round through each feature’s Edit button.</small>
+          <button id="next-round" type="button">Start next round</button>
+          <details id="round-history" hidden><summary>Past voting rounds</summary><div id="round-results" class="stack"></div></details>
+        </div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="features-title">
+      <div class="panel-head row"><div class="grow"><h2 id="features-title">Feature shortlist</h2><p class="muted" id="feature-count"></p></div><button id="add-feature" class="primary" type="button">Add feature</button></div>
+      <div class="filters row"><label for="search" class="sr">Search features</label><input class="grow" id="search" type="search" placeholder="Search name or feature family"><label for="scope" class="sr">Feature status</label><select id="scope"><option value="active">Active shortlist</option><option value="concept">In this concept</option><option value="deferred">Deferred</option><option value="all">All features</option></select></div>
+      <div id="features"></div>
+    </section>
+    <section class="panel analysis" aria-labelledby="review-title">
+      <div class="panel-head"><h2 id="review-title">Concept review</h2><p class="muted">Check dependencies, conflicts and holds before committing.</p></div>
+      <div class="pad stack">
+        <div id="issues"></div>
+      </div>
+    </section>
+  </div>
+  <p class="draft-note muted">Changes stay in this tab. Export JSON for each team before closing. The strategy guide always shows the original shortlist.</p>
+  <div id="status" class="sr" role="status"></div>
+</main>
+<footer class="site-footer">
+  <p class="wrap muted">This is a product of Skyview Robotics' Bureau of Tactics &amp; Strategy, Vancouver, Washington, USA | Version 00.015 | Last updated <time datetime="2026-12-17T19:42-08:00">12/17/2026 19:42</time></p>
+</footer>
+<div id="strategy-print"></div>
+<dialog id="strategy-dialog" aria-labelledby="strategy-dialog-title">
+  <div class="row strategy-actions">
+    <h2 id="strategy-dialog-title" class="grow" tabindex="-1" autofocus>Game strategy explained</h2>
+    <button id="strategy-print-button" class="icon-button" type="button" aria-label="Print game strategy" title="Print game strategy"><svg class="icon icon-print" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5m-12 9H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6Z"/><path d="M6 12h1"/></svg></button>
+    <button id="strategy-save" class="icon-button" type="button" aria-label="Save game strategy as Markdown" title="Save game strategy as Markdown"><svg class="icon icon-save" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l3 3v15H4Z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg></button>
+    <form method="dialog"><button type="submit">Close</button></form>
+  </div>
+  <div id="strategy-content" class="dialog-body" tabindex="0" role="region" aria-label="CHARGED UP game strategy guide"></div>
+</dialog>
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <h2 id="help-title" tabindex="-1" autofocus>How to use this</h2>
+  <div class="dialog-body stack">
+    <p>Use the dashboard to compare robot ideas and decide where to spend your votes.</p>
+    <ol class="help-steps">
+      <li>Choose a team and phase. Compare roles above the shortlist. Use Include to bring in prerequisites. Select In concept to see the consequences of removal.</li>
+      <li>Adjust weights for discussion. Read each feature’s test and evidence. The published priorities stay in the guide. Use Edit to record your own priority, personal votes and the separate team tally.</li>
+      <li>Set a personal budget and per-item cap for both phases combined. Vote manually. Votes express interest only. Clear my votes keeps the team totals.</li>
+      <li>Defer removes a feature from the concept and clears its personal votes. Restore it from Deferred. Review any missing prerequisites.</li>
+      <li>Start next round archives the ballot and tallies, clears both and leaves the budget blank. Export each team separately. Import replaces the saved team in this tab.</li>
+    </ol>
+  </div>
+  <form method="dialog"><button class="primary" type="submit">Close</button></form>
+</dialog>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <form id="dialog-form">
+    <h2 id="dialog-title"></h2>
+    <div class="dialog-body stack" id="dialog-body"></div>
+    <p id="dialog-error" class="error" role="alert" hidden></p>
+    <div class="row"><button id="confirm" class="primary" type="submit">Save</button><button id="cancel" type="button">Cancel</button></div>
+  </form>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const element = (tag, value, className) => {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+};
+const button = (label, action) => {
+  const node = element('button', label);
+  node.type = 'button';
+  node.addEventListener('click', action);
+  return node;
+};
+const seasonConceptNames = ['Early season', 'Late season'];
+const priorities = ['Must', 'Should', 'Could', 'Won’t'];
+const catalog = {
+  "schema_version": 1,
+  "run_id": "charged-up-2026-12-17",
+  "release": "027c4864a22922fad5e8f613985e82b2e214bccef4bc8f5c69aeda52df33f50f",
+  "manual_url": "https://github.com/stormbots/Tactics-Strategy-New-Manual/blob/34a25086dc449499b9416cfb2526b3f4da671e6c/resources/frc/2023/2023FRCGameManual.pdf",
+  "revision": "CHARGED UP archived 2023 English PDF, created and modified 2023-04-11 11:18:39 PDT (metadata). No manual-wide revision found.",
+  "valuation_status": "pending",
+  "approval_ref": null,
+  "goals": [
+    "Scoring output",
+    "Speed",
+    "Maneuverability",
+    "Defense resilience",
+    "Reliability"
+  ],
+  "concepts": [
+    {
+      "team_id": "2811",
+      "concept": "early",
+      "name": "Hybrid scorer and midfield reserve",
+      "role": "Open with a stationary hybrid release if proven. Use the free flank for floor cubes and Single drops, reserve center gaps and call the return before entering the apron. Park clear of the ramps.",
+      "fallback": "If hybrids fill, screen in open midfield only when the team can spare a scorer. If handling fails, stay stowed and protect partner lanes. Leave upper triples and the platform to partners.",
+      "selected": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ]
+    },
+    {
+      "team_id": "2811",
+      "concept": "late",
+      "name": "Middle-row and shelf generalist",
+      "role": "Refit the proven drive for a short lift and wrist. Start stationary with a tested middle release or hold. In Teleop cross to the Double after coordinating slots, retract with one piece and fill assigned middle triples. Approach the station solo only when allocated and proven.",
+      "fallback": "If the shelf is busy, wait clear or switch to a safe screen. Use low discharge on carried pieces when alignment is poor. Park when partners need the deck. Refit the early cartridge between matches if shelf service fails and inspection permits.",
+      "selected": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ]
+    },
+    {
+      "team_id": "9567",
+      "concept": "early",
+      "name": "Kit with a passive cube guide",
+      "role": "Keep the inspected kit drive. Hold through AUTO without a loose preload. In Teleop guide one available floor cube into a free hybrid. Return early to Park.",
+      "fallback": "If the insert fails fit checks, remove it before inspection or seek reinspection as required. Run the drive alone and leave the loading queue open.",
+      "selected": [
+        "K1"
+      ]
+    },
+    {
+      "team_id": "9567",
+      "concept": "late",
+      "name": "Retain the guide and test an exit",
+      "role": "Recheck guide fit after wear. Keep the early Teleop and Park role. Test a single straight AUTO exit on an assigned flank with no preload.",
+      "fallback": "Stay stationary if braking or partner clearance is uncertain. Skip station entry and leave upper nodes to partners.",
+      "selected": [
+        "K1R"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "E1",
+      "name": "Protected drive and inspection package",
+      "type": "Chassis",
+      "origin": "Codex",
+      "rationale": "A low-mounted battery, protected harness and accessible breaker keep a one-face drive serviceable after crossing the cable. Gauge the actual bumper envelope.",
+      "claim_ids": [
+        "BASELINE",
+        "SIGNOFF",
+        "SIZE",
+        "ARMOR",
+        "MASS",
+        "POWER",
+        "SIGNAL",
+        "CHANGE",
+        "STOW",
+        "RAIL",
+        "CABLE"
+      ],
+      "citations": [
+        {
+          "pdf_page": 76,
+          "locator": "R101"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R102, R104 Fig 9-1"
+        },
+        {
+          "pdf_page": 78,
+          "locator": "R105 Fig 9-2"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R103"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R407"
+        },
+        {
+          "pdf_page": 83,
+          "locator": "R401"
+        },
+        {
+          "pdf_page": 84,
+          "locator": "Fig 9-3"
+        },
+        {
+          "pdf_page": 85,
+          "locator": "R402–405 Fig 9-4"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R406"
+        },
+        {
+          "pdf_page": 113,
+          "locator": "I103–104"
+        },
+        {
+          "pdf_page": 114,
+          "locator": "I104–105"
+        },
+        {
+          "pdf_page": 54,
+          "locator": "G108–109"
+        },
+        {
+          "pdf_page": 55,
+          "locator": "Fig 7-3"
+        },
+        {
+          "pdf_page": 19,
+          "locator": "§5.1"
+        },
+        {
+          "pdf_page": 20,
+          "locator": "Fig 5-5"
+        }
+      ],
+      "pdf_pages": [
+        19,
+        20,
+        54,
+        55,
+        76,
+        77,
+        78,
+        83,
+        84,
+        85,
+        86,
+        113,
+        114
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 19, 20, 54, 55, 76, 77, 78, 83, 84, 85, 86, 113, 114",
+      "requires": [],
+      "conflicts": [],
+      "tradeoffs": [
+        "Turning to align needs more apron space than strafing. Leave a clear front bay for exactly one cartridge."
+      ],
+      "verification_checks": [
+        "Verify mass, access, wiring, bumpers and stow per the inspection plan and complete ten loaded out-and-back runs over the cable with no grounding, loose connectors or unstowed travel."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Must",
+      "priority_rationale": "Every role needs inspected mobility. Start with a compact differential drive if parts are available.",
+      "held_by": [],
+      "roi": "One chassis supports all trials. Preserve practice time by keeping the controller layout and wheel service simple.",
+      "alternative": "Use an existing legal lateral drive if a matched approach test saves time without reducing repair access.",
+      "goal_metric": "Maneuverability",
+      "goal_note": "Route coverage on twenty approach poses versus an untuned chassis. A pose counts only if the loaded robot stops square within one bumper width of the mark inside 10 s.",
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "E2",
+      "name": "Low roller cartridge",
+      "type": "Handling",
+      "origin": "Codex",
+      "rationale": "A reversible compliant roller pivots over the bumper to collect a floor cube, retains one piece and releases gently into a hybrid. Try upright cones after cubes.",
+      "claim_ids": [
+        "HAND",
+        "LOW",
+        "COUNT",
+        "ONE",
+        "OBJECT",
+        "SAFETY",
+        "GRID",
+        "FEED",
+        "THROW"
+      ],
+      "citations": [
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 61,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 62,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 36,
+          "locator": "§5.8.1 Fig 5-26"
+        },
+        {
+          "pdf_page": 37,
+          "locator": "§5.8.2 Fig 5-27"
+        },
+        {
+          "pdf_page": 51,
+          "locator": "§6.7"
+        },
+        {
+          "pdf_page": 78,
+          "locator": "R201–203"
+        },
+        {
+          "pdf_page": 79,
+          "locator": "R203–206"
+        },
+        {
+          "pdf_page": 25,
+          "locator": "Figs 5-12–13"
+        },
+        {
+          "pdf_page": 26,
+          "locator": "§5.5 Fig 5-14"
+        },
+        {
+          "pdf_page": 27,
+          "locator": "Fig 5-15"
+        },
+        {
+          "pdf_page": 73,
+          "locator": "H503–506"
+        },
+        {
+          "pdf_page": 66,
+          "locator": "H110"
+        },
+        {
+          "pdf_page": 62,
+          "locator": "G404–405"
+        },
+        {
+          "pdf_page": 67,
+          "locator": "H201 example f"
+        },
+        {
+          "pdf_page": 48,
+          "locator": "Table 6-2"
+        }
+      ],
+      "pdf_pages": [
+        25,
+        26,
+        27,
+        36,
+        37,
+        45,
+        46,
+        48,
+        51,
+        61,
+        62,
+        66,
+        67,
+        73,
+        78,
+        79
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 25, 26, 27, 36, 37, 45, 46, 48, 51, 61, 62, 66, 67, 73, 78, 79",
+      "requires": [
+        "E1"
+      ],
+      "conflicts": [
+        "E5"
+      ],
+      "tradeoffs": [
+        "The front pivot sweeps through the bay used by E5. Cone mass and cube fragility demand adjustable grip."
+      ],
+      "verification_checks": [
+        "In ten trials per intended pose, retain and score at least eight, with zero tears, uncontrolled launches or second pieces. Demonstrate disabled removal."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Must",
+      "priority_rationale": "This is the minimum useful scoring prototype for the assigned role. Keep the interface removable.",
+      "held_by": [],
+      "roi": "One device covers pickup, carrying and low release. A separate transfer adds another jam point.",
+      "alternative": "Switch to the simpler E5 if rollers damage cubes or lose repeated cable crossings. Leave cone work to partners if retention fails.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Three fresh isolated hybrid attempts in 105 s at 2 points per make. Assume one, two or three retained deliveries versus none. No Link, AUTO or cone premium.",
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "E3",
+      "name": "Stationary preload release",
+      "type": "Autonomous",
+      "origin": "Codex",
+      "rationale": "Use a guarded release preset at a legal, pre-aligned start. End the routine stowed without commanding the drivetrain.",
+      "claim_ids": [
+        "READY",
+        "INPUT",
+        "COUNT",
+        "ROW",
+        "CLOCK",
+        "SETTLE",
+        "ABORT"
+      ],
+      "citations": [
+        {
+          "pdf_page": 71,
+          "locator": "H309"
+        },
+        {
+          "pdf_page": 67,
+          "locator": "H301"
+        },
+        {
+          "pdf_page": 68,
+          "locator": "H301–302"
+        },
+        {
+          "pdf_page": 43,
+          "locator": "§6.1, Fig 6-1"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§6.1.2"
+        },
+        {
+          "pdf_page": 72,
+          "locator": "H401–403, H501–502"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "Fig 6-2"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§§6.2–6.3"
+        },
+        {
+          "pdf_page": 42,
+          "locator": "§5.10, Table 5-3"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4 A–D and following text"
+        }
+      ],
+      "pdf_pages": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        67,
+        68,
+        71,
+        72
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 42, 43, 44, 45, 46, 47, 67, 68, 71, 72",
+      "requires": [
+        "E2"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "This consumes one hybrid node. Do not count its Teleop replacement again."
+      ],
+      "verification_checks": [
+        "From ten legal starts per side retain at least eight scores through assessment, never move the chassis into a partner path and stop the roller on timeout."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Should",
+      "priority_rationale": "A quiet start leaves both departure lanes available. Cancel the release if placement cannot be guaranteed.",
+      "held_by": [],
+      "roi": "The same roller can earn a retained AUTO score with little new hardware.",
+      "alternative": "Hold position without a preload when the intended cell is occupied or the release path is uncertain.",
+      "goal_metric": "Scoring output",
+      "goal_note": "One bottom AUTO piece retained with 50%, 80% or 100% probability versus no release and no later use of that cell. Compare against delayed scoring separately.",
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "E4",
+      "name": "Stow, screen and park controls",
+      "type": "Driver practice",
+      "origin": "Codex",
+      "rationale": "A stow indicator and practiced retreat let the driver disengage early, leave a partner lane and Park with all bumpers inside Community.",
+      "claim_ids": [
+        "RELEASE",
+        "DEFEND",
+        "DENY",
+        "PIN",
+        "RIGHT",
+        "SHIELD",
+        "STOW",
+        "BASE",
+        "SETTLE",
+        "PARKWAY"
+      ],
+      "citations": [
+        {
+          "pdf_page": 56,
+          "locator": "G202–203"
+        },
+        {
+          "pdf_page": 57,
+          "locator": "G203 examples"
+        },
+        {
+          "pdf_page": 58,
+          "locator": "G207"
+        },
+        {
+          "pdf_page": 59,
+          "locator": "Fig 7-4 G208"
+        },
+        {
+          "pdf_page": 59,
+          "locator": "G209"
+        },
+        {
+          "pdf_page": 54,
+          "locator": "G108–109"
+        },
+        {
+          "pdf_page": 55,
+          "locator": "Fig 7-3"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4 A–D and following text"
+        }
+      ],
+      "pdf_pages": [
+        45,
+        47,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 45, 47, 54, 55, 56, 57, 58, 59",
+      "requires": [
+        "E1"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Pressuring a carrier displaces scoring. Avoid protected volumes. For a pin break well before five seconds, establish six feet of separation and wait at least three seconds."
+      ],
+      "verification_checks": [
+        "Run ten pressured returns with legal separation, no contact at protected tape and no penalties. Park cleanly on at least eight after settling."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Should",
+      "priority_rationale": "Give the driver an alternate assignment when the available hybrids run out.",
+      "held_by": [],
+      "roi": "Reusing driver feedback costs less practice than adding a dedicated defensive mechanism. No denied points assumed.",
+      "alternative": "Stay on offense if alliance cycle demand is high. Withdraw immediately on protected-zone or tipping risk.",
+      "goal_metric": "Defense resilience",
+      "goal_note": "Fraction of assigned exits completed under matched legal pressure versus no cues. No credit for denial or Park points.",
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "E5",
+      "name": "Fixed passive cube guide",
+      "type": "Handling",
+      "origin": "Codex",
+      "rationale": "A fixed shallow guide corrals one floor cube into a hybrid. Keep it inside the perimeter with legal corner protection.",
+      "claim_ids": [
+        "LOW",
+        "GRID",
+        "COUNT",
+        "ARMOR",
+        "ONE",
+        "CARE"
+      ],
+      "citations": [
+        {
+          "pdf_page": 25,
+          "locator": "Figs 5-12–13"
+        },
+        {
+          "pdf_page": 26,
+          "locator": "§5.5 Fig 5-14"
+        },
+        {
+          "pdf_page": 27,
+          "locator": "Fig 5-15"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 83,
+          "locator": "R401"
+        },
+        {
+          "pdf_page": 84,
+          "locator": "Fig 9-3"
+        },
+        {
+          "pdf_page": 85,
+          "locator": "R402–405 Fig 9-4"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R406"
+        },
+        {
+          "pdf_page": 61,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 62,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 60,
+          "locator": "G301"
+        },
+        {
+          "pdf_page": 61,
+          "locator": "G401–402"
+        }
+      ],
+      "pdf_pages": [
+        25,
+        26,
+        27,
+        45,
+        46,
+        60,
+        61,
+        62,
+        83,
+        84,
+        85,
+        86
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 25, 26, 27, 45, 46, 60, 61, 62, 83, 84, 85, 86",
+      "requires": [
+        "E1"
+      ],
+      "conflicts": [
+        "E2"
+      ],
+      "tradeoffs": [
+        "In this layout the fixed guide occupies E2’s pivot path. Pushing is vulnerable to traffic and still requires control discipline."
+      ],
+      "verification_checks": [
+        "Check corner gauges and complete eight of ten guided pushes without trapping a cube, crossing a divider or displacing a second piece."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Could",
+      "priority_rationale": "Fallback only. It cannot provide E3’s captive release.",
+      "held_by": [],
+      "roi": "Few parts can recover low scoring if the roller prototype slips schedule.",
+      "alternative": "Prefer E2 once it can carry a cube over the cable reliably.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Two isolated bottom attempts yield zero, one or two makes versus an empty bay. Substitute for E2 and remove E3.",
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "E6",
+      "name": "Moving AUTO exit after release",
+      "type": "Autonomous",
+      "origin": "Codex",
+      "rationale": "Add an outer departure only after confirming the rear bumper clears Community and the whole mechanism stops before the restricted half.",
+      "claim_ids": [
+        "AUTODEC",
+        "Q-AUTO",
+        "ABORT",
+        "BASE",
+        "HALF",
+        "READY",
+        "CLOCK",
+        "SURVEY"
+      ],
+      "citations": [
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 60,
+          "locator": "G302–303"
+        },
+        {
+          "pdf_page": 71,
+          "locator": "H309"
+        },
+        {
+          "pdf_page": 67,
+          "locator": "H301"
+        },
+        {
+          "pdf_page": 68,
+          "locator": "H301–302"
+        },
+        {
+          "pdf_page": 43,
+          "locator": "§6.1, Fig 6-1"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§6.1.2"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§§6.2–6.3"
+        },
+        {
+          "pdf_page": 42,
+          "locator": "§5.10, Table 5-3"
+        },
+        {
+          "pdf_page": 119,
+          "locator": "§§11.3–11.4 T301, T401"
+        }
+      ],
+      "pdf_pages": [
+        42,
+        43,
+        44,
+        47,
+        60,
+        67,
+        68,
+        71,
+        119
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 42, 43, 44, 47, 60, 67, 68, 71, 119",
+      "requires": [
+        "E3"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Wheel slip may cost the preload or block another start. An opposite-side incursion risks more than the mobility award."
+      ],
+      "verification_checks": [
+        "Use twenty offset starts per side in legal practice. Require zero incursions or partner overlaps through transition, at least eighteen full exits and no decline in retained releases."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Could",
+      "priority_rationale": "Hold deployment until mirrored runs prove the braking margin.",
+      "held_by": [
+        "AUTODEC",
+        "Q-AUTO"
+      ],
+      "roi": "Mobility is available without a second pickup. Preserve the existing release first.",
+      "alternative": "Keep E3 when offsets or partner assignments change.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Increment over E3 at equal preload retention. A full exit pays 3 at assumed 30%, 70% or 90% success. Invalid if scores or partner routes change.",
+      "valuation_status": "held",
+      "approval_ref": null
+    },
+    {
+      "id": "E7",
+      "name": "Freeze the Single route",
+      "type": "Strategy",
+      "origin": "Codex",
+      "rationale": "Test a fixed Single queue against opportunistic collection of available floor cubes with the same destination.",
+      "claim_ids": [
+        "CYCLEDEC",
+        "Q-CYCLE",
+        "QUEUE",
+        "RAIL",
+        "WALL",
+        "SINGLE",
+        "DOUBLE",
+        "FEED"
+      ],
+      "citations": [
+        {
+          "pdf_page": 28,
+          "locator": "§5.6 Fig 5-17"
+        },
+        {
+          "pdf_page": 29,
+          "locator": "Fig 5-18"
+        },
+        {
+          "pdf_page": 30,
+          "locator": "§5.6.2 Fig 5-19"
+        },
+        {
+          "pdf_page": 31,
+          "locator": "Figs 5-20–21"
+        },
+        {
+          "pdf_page": 73,
+          "locator": "H503–506"
+        },
+        {
+          "pdf_page": 66,
+          "locator": "H110"
+        }
+      ],
+      "pdf_pages": [
+        28,
+        29,
+        30,
+        31,
+        66,
+        73
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 28, 29, 30, 31, 66, 73",
+      "requires": [
+        "E2"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Long queues can erase the entire advantage. A shelf-only fallback needs different hardware."
+      ],
+      "verification_checks": [
+        "Alternate twenty full runs per policy at equal traffic, log misses and late returns, and require better retained points per second with no station loss before reconsidering."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Won’t",
+      "priority_rationale": "Do not lock the route before traffic and drops are measured.",
+      "held_by": [
+        "CYCLEDEC",
+        "Q-CYCLE"
+      ],
+      "roi": "An unchanging approach may reduce search time without new hardware.",
+      "alternative": "Keep both flank choices and use unclaimed floor pieces when faster.",
+      "goal_metric": "Speed",
+      "goal_note": "Loaded route seconds including waiting under identical demand. Compare a flexible 16 s reference with a fixed path. Do not convert speed to extra scores.",
+      "valuation_status": "held",
+      "approval_ref": null
+    },
+    {
+      "id": "L1",
+      "name": "Refit and requalify the base",
+      "type": "Chassis",
+      "origin": "Codex",
+      "rationale": "Keep E1’s inspected drive, remove the low cartridge and add a low central lift interface, strain relief and stow limit.",
+      "claim_ids": [
+        "SIGNOFF",
+        "BASELINE",
+        "CHANGE",
+        "MASS",
+        "SIZE",
+        "SAFETY",
+        "POWER",
+        "ARMOR",
+        "STOW"
+      ],
+      "citations": [
+        {
+          "pdf_page": 113,
+          "locator": "I103–104"
+        },
+        {
+          "pdf_page": 114,
+          "locator": "I104–105"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R103"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R407"
+        },
+        {
+          "pdf_page": 76,
+          "locator": "R101"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R102, R104 Fig 9-1"
+        },
+        {
+          "pdf_page": 78,
+          "locator": "R105 Fig 9-2"
+        },
+        {
+          "pdf_page": 78,
+          "locator": "R201–203"
+        },
+        {
+          "pdf_page": 79,
+          "locator": "R203–206"
+        },
+        {
+          "pdf_page": 83,
+          "locator": "R401"
+        },
+        {
+          "pdf_page": 84,
+          "locator": "Fig 9-3"
+        },
+        {
+          "pdf_page": 85,
+          "locator": "R402–405 Fig 9-4"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R406"
+        },
+        {
+          "pdf_page": 54,
+          "locator": "G108–109"
+        },
+        {
+          "pdf_page": 55,
+          "locator": "Fig 7-3"
+        }
+      ],
+      "pdf_pages": [
+        54,
+        55,
+        76,
+        77,
+        78,
+        79,
+        83,
+        84,
+        85,
+        86,
+        113,
+        114
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 54, 55, 76, 77, 78, 79, 83, 84, 85, 86, 113, 114",
+      "requires": [],
+      "conflicts": [],
+      "tradeoffs": [
+        "The mast can block visibility, breaker access and battery removal. The union of all inspected hardware still matters."
+      ],
+      "verification_checks": [
+        "Weigh the actual configurations and union. Run ten loaded cable crossings and demonstrate a battery change and safe unpowered extraction without disturbing the mast."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Must",
+      "priority_rationale": "All late layouts assume this drive survives. Verify reserve mass and power before cutting uprights.",
+      "held_by": [],
+      "roi": "Retaining the drive preserves operator practice and spares. Only refit labor belongs here.",
+      "alternative": "Continue the early robot if the lift cannot leave access or weight margin.",
+      "goal_metric": "Reliability",
+      "goal_note": "Fault-free chassis runs after a mock payload change, versus the same drive with a temporary fixture. Exclude scoring accuracy.",
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "L2",
+      "name": "Short lift and shared shelf wrist",
+      "type": "Handling",
+      "origin": "Codex",
+      "rationale": "Use one controlled wrist for the 37⅜ in Double shelf and the middle row. Receive an upright cone or cube, retract, align, place and back straight out. Keep a low preset.",
+      "claim_ids": [
+        "MID",
+        "ANCHOR",
+        "TARGET",
+        "DOUBLE",
+        "FEED",
+        "COUNT",
+        "ROW",
+        "STOW",
+        "LIMIT",
+        "ONE"
+      ],
+      "citations": [
+        {
+          "pdf_page": 26,
+          "locator": "§5.5"
+        },
+        {
+          "pdf_page": 27,
+          "locator": "Figs 5-15–16"
+        },
+        {
+          "pdf_page": 30,
+          "locator": "§5.6.2 Fig 5-19"
+        },
+        {
+          "pdf_page": 31,
+          "locator": "Figs 5-20–21"
+        },
+        {
+          "pdf_page": 73,
+          "locator": "H503–506"
+        },
+        {
+          "pdf_page": 66,
+          "locator": "H110"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "Fig 6-2"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 54,
+          "locator": "G108–109"
+        },
+        {
+          "pdf_page": 55,
+          "locator": "Fig 7-3"
+        },
+        {
+          "pdf_page": 52,
+          "locator": "G106"
+        },
+        {
+          "pdf_page": 53,
+          "locator": "G107 Fig 7-1"
+        },
+        {
+          "pdf_page": 54,
+          "locator": "Fig 7-2"
+        },
+        {
+          "pdf_page": 61,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 62,
+          "locator": "G403"
+        }
+      ],
+      "pdf_pages": [
+        26,
+        27,
+        30,
+        31,
+        45,
+        46,
+        47,
+        52,
+        53,
+        54,
+        55,
+        61,
+        62,
+        66,
+        73
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 26, 27, 30, 31, 45, 46, 47, 52, 53, 54, 55, 61, 62, 66, 73",
+      "requires": [
+        "L1"
+      ],
+      "conflicts": [
+        "L7"
+      ],
+      "tradeoffs": [
+        "The short mast occupies the only mount for L7. No direct floor pickup. Avoid portal entry until hands are clear."
+      ],
+      "verification_checks": [
+        "With full bumpers complete eight of ten shelf-to-middle runs per piece, no fin strikes or unsupported drops, and retract safely to low stow on timeout."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Must",
+      "priority_rationale": "The middle row adds cone access for upper Links without the full top reach.",
+      "held_by": [],
+      "roi": "Sharing the wrist eliminates a handoff. It owns the entire placement gain, including alignment help.",
+      "alternative": "Keep E2 if shelf waits or release failures outweigh the additional row value.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Three isolated opportunities in the same 105 s. Compare two bottom makes with one, two or three middle makes. Fixed partner allocation and no Link change.",
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "L3",
+      "name": "Alignment presets and manual override",
+      "type": "Controls",
+      "origin": "Codex",
+      "rationale": "Use local presets and approach marks. Show a tag correction only with plausible pose, age and ID. Leave release to the driver.",
+      "claim_ids": [
+        "SENSORS",
+        "SENSE",
+        "SIGNAL",
+        "TARGET",
+        "SURVEY",
+        "FACE-K"
+      ],
+      "citations": [
+        {
+          "pdf_page": 38,
+          "locator": "Fig 5-29"
+        },
+        {
+          "pdf_page": 39,
+          "locator": "§5.9.1 Fig 5-30"
+        },
+        {
+          "pdf_page": 40,
+          "locator": "§5.9.2 Fig 5-31"
+        },
+        {
+          "pdf_page": 41,
+          "locator": "Figs 5-32–33"
+        },
+        {
+          "pdf_page": 103,
+          "locator": "R701–704"
+        },
+        {
+          "pdf_page": 104,
+          "locator": "R705–709"
+        },
+        {
+          "pdf_page": 106,
+          "locator": "R712–714"
+        },
+        {
+          "pdf_page": 107,
+          "locator": "R715–718"
+        },
+        {
+          "pdf_page": 110,
+          "locator": "R901"
+        },
+        {
+          "pdf_page": 111,
+          "locator": "R901–905"
+        },
+        {
+          "pdf_page": 26,
+          "locator": "§5.5"
+        },
+        {
+          "pdf_page": 27,
+          "locator": "Figs 5-15–16"
+        },
+        {
+          "pdf_page": 119,
+          "locator": "§§11.3–11.4 T301, T401"
+        }
+      ],
+      "pdf_pages": [
+        26,
+        27,
+        38,
+        39,
+        40,
+        41,
+        103,
+        104,
+        106,
+        107,
+        110,
+        111,
+        119
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 26, 27, 38, 39, 40, 41, 103, 104, 106, 107, 110, 111, 119",
+      "requires": [
+        "L2"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Cable routing and view can fail at full extension. Avoid waiting indefinitely for a tag."
+      ],
+      "verification_checks": [
+        "Cover the tag on alternate approaches. In twenty positions require no automatic releases and at least sixteen centered approaches within 8 s. Check radio traffic under load."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Should",
+      "priority_rationale": "Tight clearance makes a recoverable alignment error cheaper than a blind extension.",
+      "held_by": [],
+      "roi": "A cue can improve positioning without adding another axis. Score gains stay with L2.",
+      "alternative": "Use visual marks alone if acquisition delay outweighs the correction.",
+      "goal_metric": "Maneuverability",
+      "goal_note": "Percentage of a fixed set of approach poses reached within 8 s versus marks alone. No conversion to extra makes.",
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "L4",
+      "name": "Solo pitch cue and park fallback",
+      "type": "Endgame",
+      "origin": "Codex",
+      "rationale": "Carry the mechanism low, approach a free long ramp, slow through the pivot and cross-check pitch against the lamps. Park before time runs out if entry is blocked.",
+      "claim_ids": [
+        "SENSORS",
+        "PIVOT",
+        "LEVEL",
+        "DOCK",
+        "SETTLE",
+        "BASE",
+        "LAST"
+      ],
+      "citations": [
+        {
+          "pdf_page": 22,
+          "locator": "Fig 5-9"
+        },
+        {
+          "pdf_page": 23,
+          "locator": "§5.4 Fig 5-10"
+        },
+        {
+          "pdf_page": 23,
+          "locator": "§5.4"
+        },
+        {
+          "pdf_page": 24,
+          "locator": "Table 5-1 Fig 5-11"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "§6.4.2, Table 6-2"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4 A–D and following text"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        }
+      ],
+      "pdf_pages": [
+        22,
+        23,
+        24,
+        45,
+        47
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 22, 23, 24, 45, 47",
+      "requires": [
+        "L1"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Late corrective motion can cost the deck. Keep lift stowed, test both directions and confirm no partner requires the approach."
+      ],
+      "verification_checks": [
+        "On ten solo loaded entries secure at least eight Docks with six Engaged, no tipping and clean aborts. Check contacts three seconds after zero."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Should",
+      "priority_rationale": "Provide a solo finish without assuming partner support.",
+      "held_by": [],
+      "roi": "Reuse attitude sensing. The payoff depends on the final contact state and last score forgone.",
+      "alternative": "Choose Park if safe arrival plus settling exceeds time left or another robot is committed.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Compare certain Park with solo Engage or zero at 20%, 60%, 90% chance, no displaced cycle or partner change. Dock-only outcomes need a new calculation.",
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "L5",
+      "name": "Stationary middle preload preset",
+      "type": "Autonomous",
+      "origin": "Codex",
+      "rationale": "Index a legal start to the assigned middle node, execute only the stationary place and retract sequence and hold the drive.",
+      "claim_ids": [
+        "ABORT",
+        "CLOCK",
+        "READY",
+        "COUNT",
+        "ROW",
+        "SETTLE",
+        "INPUT"
+      ],
+      "citations": [
+        {
+          "pdf_page": 44,
+          "locator": "§§6.2–6.3"
+        },
+        {
+          "pdf_page": 42,
+          "locator": "§5.10, Table 5-3"
+        },
+        {
+          "pdf_page": 71,
+          "locator": "H309"
+        },
+        {
+          "pdf_page": 67,
+          "locator": "H301"
+        },
+        {
+          "pdf_page": 68,
+          "locator": "H301–302"
+        },
+        {
+          "pdf_page": 43,
+          "locator": "§6.1, Fig 6-1"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§6.1.2"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "Fig 6-2"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4 A–D and following text"
+        },
+        {
+          "pdf_page": 72,
+          "locator": "H401–403, H501–502"
+        }
+      ],
+      "pdf_pages": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        67,
+        68,
+        71,
+        72
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 42, 43, 44, 45, 46, 47, 67, 68, 71, 72",
+      "requires": [
+        "L2"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "A stalled lift can delay the first trip. Retain a tested low preset with a legal start position."
+      ],
+      "verification_checks": [
+        "Retain at least eight of ten middle preloads on each side with no start violation or residual motion at transition. Force a sensor failure and verify safe stop."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Should",
+      "priority_rationale": "The new wrist needs its own validation. Disable the preset on a bad start.",
+      "held_by": [],
+      "roi": "Reuse L2 stops and compare against the earlier bottom release at equal partner access.",
+      "alternative": "Choose the low preset if retained middle success falls below three quarters of low success at equal risk.",
+      "goal_metric": "Scoring output",
+      "goal_note": "At 4 per middle make assume 40%, 80%, 100% retention versus a 3-point low release at 80%. No extra mobility credit.",
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "L6",
+      "name": "Two-robot platform procedure",
+      "type": "Endgame",
+      "origin": "Codex",
+      "rationale": "Name the caller, park a third robot away from the ramps and test staggered loading with the actual partner.",
+      "claim_ids": [
+        "JOINTDEC",
+        "Q-JOINT",
+        "THIRD",
+        "FINISH",
+        "BANK",
+        "SIDE",
+        "PIVOT",
+        "DOCK",
+        "SETTLE",
+        "RP"
+      ],
+      "citations": [
+        {
+          "pdf_page": 22,
+          "locator": "Fig 5-9"
+        },
+        {
+          "pdf_page": 23,
+          "locator": "§5.4 Fig 5-10"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "§6.4.2, Table 6-2"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4 A–D and following text"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 48,
+          "locator": "Table 6-2 continued"
+        }
+      ],
+      "pdf_pages": [
+        22,
+        23,
+        45,
+        47,
+        48
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 22, 23, 45, 47, 48",
+      "requires": [
+        "L4"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "An undocked contact can remove both engagement bonuses. Do not add this joint delta to a solo projection."
+      ],
+      "verification_checks": [
+        "Measure both loaded widths, wheel support and pitch. Record twenty joint outcomes through assessment, including failed second entries. Require positive net value versus solo plus Park and a tested abort call."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Could",
+      "priority_rationale": "Hold the formation until both robots remain supported and the abort is repeatable.",
+      "held_by": [
+        "JOINTDEC",
+        "Q-JOINT"
+      ],
+      "roi": "One shared procedure can secure Activation after either AUTO station award without risking a third entrant.",
+      "alternative": "Use one solo finish and separate Park if the partner pair is unstable.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Alliance scenario replacing one Engaged plus Park. Low is one Docked with partner off Community, center is 80% both Engaged and 20% both zero, high is both Engaged. Exclude RP from points.",
+      "valuation_status": "held",
+      "approval_ref": null
+    },
+    {
+      "id": "L7",
+      "name": "Long mast and telescoping wrist",
+      "type": "Handling",
+      "origin": "Codex",
+      "rationale": "Replace the entire short cassette to reach over the middle pole. A straight top-cone placement leaves only 8.25 in for frame gap plus hardware beyond the pole.",
+      "claim_ids": [
+        "FITDEC",
+        "Q-FIT",
+        "HIGH",
+        "CONEREACH",
+        "POSE",
+        "SIZE",
+        "LIMIT",
+        "TARGET",
+        "OBJECT",
+        "COUNT"
+      ],
+      "citations": [
+        {
+          "pdf_page": 76,
+          "locator": "R101"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R102, R104 Fig 9-1"
+        },
+        {
+          "pdf_page": 78,
+          "locator": "R105 Fig 9-2"
+        },
+        {
+          "pdf_page": 52,
+          "locator": "G106"
+        },
+        {
+          "pdf_page": 53,
+          "locator": "G107 Fig 7-1"
+        },
+        {
+          "pdf_page": 54,
+          "locator": "Fig 7-2"
+        },
+        {
+          "pdf_page": 26,
+          "locator": "§5.5"
+        },
+        {
+          "pdf_page": 27,
+          "locator": "Figs 5-15–16"
+        },
+        {
+          "pdf_page": 36,
+          "locator": "§5.8.1 Fig 5-26"
+        },
+        {
+          "pdf_page": 37,
+          "locator": "§5.8.2 Fig 5-27"
+        },
+        {
+          "pdf_page": 51,
+          "locator": "§6.7"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        }
+      ],
+      "pdf_pages": [
+        26,
+        27,
+        36,
+        37,
+        45,
+        46,
+        51,
+        52,
+        53,
+        54,
+        76,
+        77,
+        78
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 26, 27, 36, 37, 45, 46, 51, 52, 53, 54, 76, 77, 78",
+      "requires": [
+        "L1"
+      ],
+      "conflicts": [
+        "L2"
+      ],
+      "tradeoffs": [
+        "It uses L2’s mount and stroke volume. Remove L2, L3, L5 and their dependents. A heavier top changes pitch response."
+      ],
+      "verification_checks": [
+        "Gauge the sweep at both outer targets with adjacent scores, flex and full bumpers. Stay within 48 in reach and 78 in height with measured positive margin. Complete ten clean releases per side and repeat the balance tests."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Won’t",
+      "priority_rationale": "Hold deep reach. The simple two-point Teleop premium is insufficient without a proven loaded sweep.",
+      "held_by": [
+        "FITDEC",
+        "Q-FIT"
+      ],
+      "roi": "Extra open nodes help when lower rows fill. Test before funding the longer structure and replacement presets.",
+      "alternative": "Stay at middle unless retained throughput and Link coverage beat the short lift with time to retrain.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Two isolated top chances give zero, one or two makes against two middle makes at 3 each. Replacement comparison only, with no earlier L2 credit.",
+      "valuation_status": "held",
+      "approval_ref": null
+    },
+    {
+      "id": "L8",
+      "name": "Center station AUTO branch",
+      "type": "Autonomous",
+      "origin": "Codex",
+      "rationale": "After the middle release, run a separate center approach only when the alliance has given this robot the sole AUTO station slot.",
+      "claim_ids": [
+        "AUTODEC",
+        "Q-AUTO",
+        "AUTOCHOICE",
+        "HALF",
+        "READY",
+        "CLOCK",
+        "DOCK",
+        "SETTLE",
+        "SURVEY"
+      ],
+      "citations": [
+        {
+          "pdf_page": 60,
+          "locator": "G302–303"
+        },
+        {
+          "pdf_page": 71,
+          "locator": "H309"
+        },
+        {
+          "pdf_page": 67,
+          "locator": "H301"
+        },
+        {
+          "pdf_page": 68,
+          "locator": "H301–302"
+        },
+        {
+          "pdf_page": 43,
+          "locator": "§6.1, Fig 6-1"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§6.1.2"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§§6.2–6.3"
+        },
+        {
+          "pdf_page": 42,
+          "locator": "§5.10, Table 5-3"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "§6.4.2, Table 6-2"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4 A–D and following text"
+        },
+        {
+          "pdf_page": 119,
+          "locator": "§§11.3–11.4 T301, T401"
+        }
+      ],
+      "pdf_pages": [
+        42,
+        43,
+        44,
+        45,
+        47,
+        60,
+        67,
+        68,
+        71,
+        119
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 42, 43, 44, 45, 47, 60, 67, 68, 71, 119",
+      "requires": [
+        "L5",
+        "L4"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "A slipped approach may erase a better partner assignment and leave the robot pointed away from supply."
+      ],
+      "verification_checks": [
+        "Test twenty mirrored starts per side with partners. Require zero collisions or boundary incursions through transition and a higher retained alliance total than the simple start. Exercise timeout on a late release."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Could",
+      "priority_rationale": "Hold the branch until braking and settling are proven within the window.",
+      "held_by": [
+        "AUTODEC",
+        "Q-AUTO"
+      ],
+      "roi": "It reuses the solo cue and can reduce the endgame burden. Credit only the incremental station outcome.",
+      "alternative": "Retain L5 when a partner owns the deck or the pose check fails.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Increment over L5 at unchanged retention, no alternate partner station score. Assume only Engage or zero at 10%, 50%, 80%.",
+      "valuation_status": "held",
+      "approval_ref": null
+    },
+    {
+      "id": "L9",
+      "name": "Lock in the Double shuttle",
+      "type": "Strategy",
+      "origin": "Codex",
+      "rationale": "Compare the entire shelf-only role against the early floor role on the same traffic script. Time queue entry through low discharge for a common task.",
+      "claim_ids": [
+        "CYCLEDEC",
+        "Q-CYCLE",
+        "QUEUE",
+        "SHUTTLE",
+        "ANCHOR",
+        "SINGLE",
+        "DOUBLE",
+        "FEED"
+      ],
+      "citations": [
+        {
+          "pdf_page": 28,
+          "locator": "§5.6 Fig 5-17"
+        },
+        {
+          "pdf_page": 29,
+          "locator": "Fig 5-18"
+        },
+        {
+          "pdf_page": 30,
+          "locator": "§5.6.2 Fig 5-19"
+        },
+        {
+          "pdf_page": 31,
+          "locator": "Figs 5-20–21"
+        },
+        {
+          "pdf_page": 73,
+          "locator": "H503–506"
+        },
+        {
+          "pdf_page": 66,
+          "locator": "H110"
+        }
+      ],
+      "pdf_pages": [
+        28,
+        29,
+        30,
+        31,
+        66,
+        73
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 28, 29, 30, 31, 66, 73",
+      "requires": [
+        "L2"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Shelf congestion leaves no floor source on this configuration. Changing to E2 requires a pit change."
+      ],
+      "verification_checks": [
+        "Alternate twenty matched runs per layout. Log wait, misses, retained alliance points, partner time and station displacement. Adopt only on improved complete-role value."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Could",
+      "priority_rationale": "The preferred route stays open pending matched runs. L2 funds the prototype alone.",
+      "held_by": [
+        "CYCLEDEC",
+        "Q-CYCLE"
+      ],
+      "roi": "An agreed slot can cut driver search time. Evaluate all missed turns before adopting the policy.",
+      "alternative": "If waits erase gains, return to the early role or coordinate different partners between matches.",
+      "goal_metric": "Speed",
+      "goal_note": "Seconds per matched low-delivery task including recovery. Compare a 19 s floor run with shelf service. Do not infer a second scoring gain.",
+      "valuation_status": "held",
+      "approval_ref": null
+    },
+    {
+      "id": "K1",
+      "name": "Removable cube guide",
+      "type": "Kit · first choice",
+      "origin": "Codex",
+      "rationale": "Try a shallow two-cheek insert between protected corners. Guide a single cube along the carpet without trapping, lifting or firing it.",
+      "claim_ids": [
+        "LOW",
+        "GRID",
+        "OBJECT",
+        "ARMOR",
+        "SIZE",
+        "MASS",
+        "CARE",
+        "COUNT",
+        "ONE",
+        "CHANGE"
+      ],
+      "citations": [
+        {
+          "pdf_page": 25,
+          "locator": "Figs 5-12–13"
+        },
+        {
+          "pdf_page": 26,
+          "locator": "§5.5 Fig 5-14"
+        },
+        {
+          "pdf_page": 27,
+          "locator": "Fig 5-15"
+        },
+        {
+          "pdf_page": 36,
+          "locator": "§5.8.1 Fig 5-26"
+        },
+        {
+          "pdf_page": 37,
+          "locator": "§5.8.2 Fig 5-27"
+        },
+        {
+          "pdf_page": 51,
+          "locator": "§6.7"
+        },
+        {
+          "pdf_page": 83,
+          "locator": "R401"
+        },
+        {
+          "pdf_page": 84,
+          "locator": "Fig 9-3"
+        },
+        {
+          "pdf_page": 85,
+          "locator": "R402–405 Fig 9-4"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R406"
+        },
+        {
+          "pdf_page": 76,
+          "locator": "R101"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R102, R104 Fig 9-1"
+        },
+        {
+          "pdf_page": 78,
+          "locator": "R105 Fig 9-2"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R103"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R407"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 61,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 62,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 113,
+          "locator": "I103–104"
+        },
+        {
+          "pdf_page": 114,
+          "locator": "I104–105"
+        }
+      ],
+      "pdf_pages": [
+        25,
+        26,
+        27,
+        36,
+        37,
+        45,
+        46,
+        51,
+        61,
+        62,
+        76,
+        77,
+        78,
+        83,
+        84,
+        85,
+        86,
+        113,
+        114
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 25, 26, 27, 36, 37, 45, 46, 51, 61, 62, 76, 77, 78, 83, 84, 85, 86, 113, 114",
+      "requires": [],
+      "conflicts": [],
+      "tradeoffs": [
+        "An exposed guide can snag or steer the robot. No shelf service, upper scoring or reliable cone control is assumed."
+      ],
+      "verification_checks": [
+        "Measure as-built frame perimeter, clear span, bumper support and height, hole spacing, carpet clearance, full-turn sweep, cable clearance and weight. Test the largest available cube. Require eight of ten guided single-cube scores, no tears and no contact with wheels."
+      ],
+      "team_id": "9567",
+      "concept": "early",
+      "priority": "Should",
+      "priority_rationale": "First kit experiment if a clear opening already exists. No cutting structural members or weakening bumper support.",
+      "held_by": [],
+      "roi": "A passive guide uses no new motor or control channel and gives the drive a scoring job.",
+      "alternative": "Keep the kit intact if the opening or ground clearance is inadequate. Practice alignment with existing bumpers.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Two isolated bottom attempts versus no scoring duty. Assume zero, one or two makes. Recalculate against bumper-only results before accepting the effort.",
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "K1R",
+      "name": "Retain and recheck the guide",
+      "type": "Kit · first choice",
+      "origin": "Codex",
+      "rationale": "Check wear, fastener marks and guide spacing before carrying K1 forward. Use the same insert and spares.",
+      "claim_ids": [
+        "LOW",
+        "ARMOR",
+        "COUNT",
+        "OBJECT",
+        "ONE",
+        "CHANGE"
+      ],
+      "citations": [
+        {
+          "pdf_page": 83,
+          "locator": "R401"
+        },
+        {
+          "pdf_page": 84,
+          "locator": "Fig 9-3"
+        },
+        {
+          "pdf_page": 85,
+          "locator": "R402–405 Fig 9-4"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R406"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 36,
+          "locator": "§5.8.1 Fig 5-26"
+        },
+        {
+          "pdf_page": 37,
+          "locator": "§5.8.2 Fig 5-27"
+        },
+        {
+          "pdf_page": 51,
+          "locator": "§6.7"
+        },
+        {
+          "pdf_page": 61,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 62,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 113,
+          "locator": "I103–104"
+        },
+        {
+          "pdf_page": 114,
+          "locator": "I104–105"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R103"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R407"
+        }
+      ],
+      "pdf_pages": [
+        36,
+        37,
+        45,
+        46,
+        51,
+        61,
+        62,
+        77,
+        83,
+        84,
+        85,
+        86,
+        113,
+        114
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 36, 37, 45, 46, 51, 61, 62, 77, 83, 84, 85, 86, 113, 114",
+      "requires": [],
+      "conflicts": [],
+      "tradeoffs": [
+        "Removing the guide changes the front geometry and may affect any calibrated start."
+      ],
+      "verification_checks": [
+        "Compare the current aperture and mount witness marks to the original record. Repeat the ten-run K1 trial including a cable crossing with zero wheel interference."
+      ],
+      "team_id": "9567",
+      "concept": "late",
+      "priority": "Must",
+      "priority_rationale": "Mandatory condition for retaining enhancement one. Assume K1 was previously fitted and tested.",
+      "held_by": [],
+      "roi": "A short recheck protects practice time and avoids building a second intake.",
+      "alternative": "Remove the insert if it drifts under contact. Repeat the driving checks with bare bumpers.",
+      "goal_metric": "Reliability",
+      "goal_note": "Fault-free guide runs after service versus worn hardware, holding task and cube constant. No second scoring allocation for K1.",
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "K2",
+      "name": "One straight mobility routine",
+      "type": "Kit · second choice",
+      "origin": "Codex",
+      "rationale": "Use a distance stop, independent timeout and no preload. Clear the rear bumper from Community and stay on the legal side through transition.",
+      "claim_ids": [
+        "Q-AUTO",
+        "AUTODEC",
+        "HALF",
+        "BASE",
+        "READY",
+        "CLOCK",
+        "INPUT",
+        "SURVEY",
+        "ABORT"
+      ],
+      "citations": [
+        {
+          "pdf_page": 60,
+          "locator": "G302–303"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 71,
+          "locator": "H309"
+        },
+        {
+          "pdf_page": 67,
+          "locator": "H301"
+        },
+        {
+          "pdf_page": 68,
+          "locator": "H301–302"
+        },
+        {
+          "pdf_page": 43,
+          "locator": "§6.1, Fig 6-1"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§6.1.2"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§§6.2–6.3"
+        },
+        {
+          "pdf_page": 42,
+          "locator": "§5.10, Table 5-3"
+        },
+        {
+          "pdf_page": 72,
+          "locator": "H401–403, H501–502"
+        },
+        {
+          "pdf_page": 119,
+          "locator": "§§11.3–11.4 T301, T401"
+        }
+      ],
+      "pdf_pages": [
+        42,
+        43,
+        44,
+        47,
+        60,
+        67,
+        68,
+        71,
+        72,
+        119
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 42, 43, 44, 47, 60, 67, 68, 71, 72, 119",
+      "requires": [
+        "K1R"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Wheel slip, battery state and guide overhang can change the stop envelope. A partner path takes precedence."
+      ],
+      "verification_checks": [
+        "Measure wheel travel per count, front and rear offsets, heading drift and worst coast on charged and depleted batteries. Require positive clearance to center and partners through transition on every run and at least eighteen full exits in twenty per side."
+      ],
+      "team_id": "9567",
+      "concept": "late",
+      "priority": "Could",
+      "priority_rationale": "Hold for repeatable stops and a reserved lane. K1R fixes the tested geometry for this variant.",
+      "held_by": [
+        "AUTODEC",
+        "Q-AUTO"
+      ],
+      "roi": "With working drive feedback, the kit may add mobility without a new mechanism.",
+      "alternative": "If feedback is missing or an added sensor exceeds the time available, retain stationary AUTO. A bare-drive variant needs separate calibration.",
+      "goal_metric": "Scoring output",
+      "goal_note": "One 3-point mobility award at 30%, 70% or 100% probability versus stationary. No preload or station points.",
+      "valuation_status": "held",
+      "approval_ref": null
+    }
+  ],
+  "rules": [
+    "Use a protected drive and a single stowing face. Inspect every configuration. Check the 120 in frame perimeter, 54 in starting height, 125 lb robot limit and 48 in extension separately. Travel stowed. SIZE, MASS, STOW, CHANGE · pp. 54–55, 76–78, 86, 113–114.",
+    "Start with the whole robot in Community, off the station and fully supporting at most one preload. AUTO lasts 15 s. Stay on the legal side until Teleop, including the 3 s delay. Teleop lasts 135 s with Endgame in the last 30 s. READY, HALF, CLOCK · pp. 43–45, 60, 71.",
+    "Bottom, middle and top pay 3, 4, 6 in AUTO or 2, 3, 5 in Teleop. Close an unclaimed horizontal triple for 5 more. A fresh hybrid closer can beat an isolated top 7 to 5. Assign upper cones as well as cubes. ROW, GAP, MINIMUM · pp. 45–47.",
+    "Qualification Sustainability normally needs six Links, or five when both sides score at least three pieces each on their Co-op Grids. Activation needs 26 station points. AUTO Dock plus two final Engaged gives 8 + 20 = 28. Park adds 2 match points only. RP, BANK · pp. 47–48.",
+    "Coordinate one AUTO station path. In Teleop wait for a clear portal, take one and withdraw. Do not move into human hands. Use the free flank. Screen only in open midfield, break contact early and clear station traffic before Endgame. FEED, ONE, RELEASE, SHIELD · pp. 56–62, 73.",
+    "These are rehearsal designs with assumed resources. Test the top sweep, shared platform, whole cycles and AUTO stops before releasing held choices. The strategy guide lists the test for each proposal."
+  ]
+};
+const seed = new Map(catalog.features.map(f=>[f.id,f]));
+const phases = ['early','late'];
+const labels = ids => ids.length ? ids.join(', ') : 'None';
+const roles = (team,index) => catalog.concepts.find(c => c.team_id===team && c.concept===phases[index]);
+function initialState(team) {
+  const features = catalog.features.filter(f => f.team_id===team).map(f=>({
+    id:f.id, name:f.name, family:f.type, phase:f.concept, priority:f.priority, origin:f.origin,
+    requires:f.requires, conflicts:f.conflicts, reason:f.rationale, deferred:false, tally:0, note:''
+  }));
+  return {version:3,run:catalog.run_id,release:catalog.release,team,budget:null,cap:2,rounds:[],
+    goals:catalog.goals.map((name,i)=>({name,id:'g'+i,weight:5})),features,active:0,votes:{},
+    concepts:seasonConceptNames.map((name,i)=>({name,ids:[...roles(team,i).selected]})),history:[]};
+}
+function candidates(){return state.features.filter(f=>f.phase===phases[state.active]);}
+function resetFilters(){$('search').value=''; $('scope').value='active';}
+function notes(f) {
+  return [f.priority_rationale, f.roi, f.tradeoffs.join(' '), f.alternative,
+    'Acceptance test — '+f.verification_checks.join(' '),
+    'Requires '+labels(f.requires)+' · Conflicts '+labels(f.conflicts)+' · Holds '+labels(f.held_by),
+    'Goal impacts (pending) — '+f.goal_metric+'. '+f.goal_note,
+    'Evidence — '+f.claim_ids.join(', ')+' · '+f.cite];
+}
+function guide(){
+  const sections = [[2,'2023 CHARGED UP game strategy explained'],[0,catalog.revision],[0,catalog.manual_url],
+    ...catalog.rules.map(line=>[0,line]),[0,'Codex shortlist · Original proposals. Jeff’s numeric review is pending.']];
+  for(const c of catalog.concepts){
+    sections.push([3,c.team_id+' · '+c.concept+' · '+c.name],[0,c.role],[0,c.fallback]);
+    for(const f of catalog.features.filter(f=>f.team_id===c.team_id && f.concept===c.concept))
+      sections.push([4,f.id+' · '+f.priority+' · '+f.name],[0,f.rationale],...notes(f).map(line=>[0,line]));
+  }
+  return sections;
+}
+function buildStrategyArticle(){
+  const article=element('article',undefined,'strategy-article');
+  for(const [level,line] of guide()){
+    const node=element(level?'h'+level:'p',line);
+    if(line===catalog.manual_url) {
+      const link=element('a','Open archived game manual (online)');
+      link.href=line; node.replaceChildren(link);
+    }
+    if(/^(Requires |Goal impacts|Evidence —)/.test(line)) node.className='strategy-meta';
+    article.append(node);
+  }
+  return article;
+}
+function strategyMarkdown(){return guide().map(([level,line])=>level?'#'.repeat(level)+' '+line:line).join('\n\n')+'\n';}
+$('source').href=catalog.manual_url;
+$('rules').append(...catalog.rules.map(line=>element('li',line)));
+let state = initialState('2811');
+const savedTeams = new Map();
+const current = () => state.concepts[state.active];
+const feature = id => state.features.find(item => item.id === id);
+const nameOf = id => feature(id)?.name ?? id;
+const roundNumber = () => state.rounds.length + 1;
+const totalVotes = () => Object.values(state.votes).reduce((sum, count) => sum + count, 0);
+const announce = value => { $('status').textContent = value; };
+const int = (value, floor, ceiling) => Math.max(floor, Math.min(ceiling, Math.round(Number(value) || 0)));
+const asSet = ids => new Set(ids);
+const signed = value => value > 0 ? '+' + value : String(value);
+const newId = prefix => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function withRequirements(ids, id) {
+  const selected = asSet(ids);
+  const pending = [id];
+  const visited = new Set();
+  while (pending.length) {
+    const next = pending.pop();
+    if (visited.has(next)) continue;
+    visited.add(next);
+    const item = feature(next);
+    if (!item || item.deferred) return null;
+    selected.add(next);
+    pending.push(...item.requires);
+  }
+  return [...selected];
+}
+
+function renderGoals() {
+  const target = $('goals');
+  target.replaceChildren();
+  for (const goal of state.goals) {
+    const row = element('div', undefined, 'goal');
+    const header = element('div', undefined, 'row');
+    const label = element('label', goal.name, 'grow');
+    const slider = element('input');
+    slider.type = 'range';
+    slider.id = 'weight-' + goal.id;
+    slider.min = 0; slider.max = 10; slider.value = goal.weight;
+    label.htmlFor = slider.id;
+    const weight = element('span', goal.weight, 'value');
+    weight.setAttribute('aria-hidden','true');
+    slider.addEventListener('input', () => {
+      goal.weight = +slider.value;
+      weight.textContent = goal.weight;
+      renderReview();
+    });
+    const edit = button('Edit', () => openGoal(goal));
+    edit.setAttribute('aria-label','Edit goal ' + goal.name);
+    header.append(label,weight,edit);
+    row.append(header,slider);
+    target.append(row);
+  }
+}
+function renderFeatures() {
+  const mode = $('scope').value;
+  const query = $('search').value.trim().toLowerCase();
+  const selected = asSet(current().ids);
+  const shortlist = $('features');
+  shortlist.replaceChildren();
+  $('feature-count').textContent = candidates().filter(item => !item.deferred).length + ' active · ' + selected.size + ' in concept';
+  const visible = candidates().filter(item => (
+    (mode === 'all' || (mode === 'active' && !item.deferred) || (mode === 'deferred' && item.deferred) ||
+      (mode === 'concept' && selected.has(item.id))) &&
+    (item.id + ' ' + item.name + ' ' + item.family).toLowerCase().includes(query)
+  ));
+  if (!visible.length) shortlist.append(element('p','No matching features.','empty'));
+  for (const item of visible) {
+    const card = element('article',undefined,'feature');
+    const head = element('div',undefined,'row');
+    const title = element('h3',item.name,'grow');
+    head.append(title,element('span',item.priority,'tag ' + (item.priority === 'Must' ? 'must' : '')));
+    const origin = 'Added by: ' + (item.origin === 'Codex' ? 'Codex (dashboard generation)' : item.origin);
+    const ref = seed.get(item.id);
+    const details = element('p',item.reason);
+    const facts = [item.id,origin,item.family,'Team votes '+item.tally];
+    if(ref && ref.priority!==item.priority) facts.push('Original priority '+ref.priority);
+    if(ref?.held_by.length) facts.push('ON HOLD · '+labels(ref.held_by));
+    if(item.requires.length) facts.push('Needs '+labels(item.requires));
+    if(item.conflicts.length) facts.push('Conflicts with '+labels(item.conflicts));
+    const more=element('details');
+    more.append(element('summary',ref?'Rationale, test and evidence':'Discussion notes'));
+    if(ref) for(const line of notes(ref)) more.append(element('p',line));
+    more.append(element('p',item.note||'No local notes.'));
+    const controls = element('div',undefined,'row');
+    const include = button(selected.has(item.id) ? 'In concept' : 'Include', () => {
+      if (selected.has(item.id)) previewCut(item,false);
+      else {
+        const ids = withRequirements(current().ids,item.id);
+        if (!ids) { showMessage('Feature unavailable','Restore its deferred prerequisites before adding ' + item.name + '.'); return; }
+        current().ids = ids;
+        renderAll();
+        focusFeature(item.id,'include');
+        announce(item.name + ' added to concept.');
+      }
+    });
+    include.id = 'include-' + item.id;
+    include.setAttribute('aria-label','Include ' + item.name + ' in concept');
+    include.setAttribute('aria-pressed',String(selected.has(item.id)));
+    include.disabled = item.deferred;
+    const edit = button('Edit',() => openFeature(item));
+    edit.id = 'edit-' + item.id;
+    edit.setAttribute('aria-label','Edit ' + item.name);
+    const defer = button(item.deferred ? 'Restore' : 'Defer',() => {
+      if (!item.deferred) { previewCut(item,true); return; }
+      item.deferred = false;
+      state.history.push({item:item.name, action:'Restored', round:roundNumber(), at:new Date().toISOString()});
+      renderAll(); focusFeature(item.id,'defer'); announce(item.name + ' restored.');
+    });
+    defer.id = 'defer-' + item.id;
+    defer.setAttribute('aria-label',(item.deferred ? 'Restore ' : 'Defer ') + item.name);
+    const vote = button('',() => {
+      state.votes[item.id] = (state.votes[item.id] ?? 0) + 1;
+      renderFeatures();
+      renderReview();
+      focusFeature(item.id,$('vote-' + item.id)?.disabled ? 'edit' : 'vote');
+      announce(totalVotes() + ' of ' + state.budget + ' votes spent.');
+    });
+    vote.id = 'vote-' + item.id;
+    updateVoteButton(vote,item);
+    controls.append(include,edit,defer,vote);
+    card.append(head,details,element("small",facts.join(" · ")),controls,more);
+    shortlist.append(card);
+  }
+}
+function updateVoteButton(vote,item) {
+  const count = state.votes[item.id] ?? 0;
+  vote.textContent = 'Vote (' + count + ')';
+  vote.setAttribute('aria-label','Vote for ' + item.name + ' (' + count + ' spent)');
+  vote.disabled = item.deferred || state.budget === null || totalVotes() >= state.budget || count >= state.cap;
+}
+function focusFeature(id, action) { ($(action + '-' + id) ?? $('scope')).focus(); }
+
+function issuesFor(concept){
+  const issues=[];
+  const chosen=concept.ids.map(feature);
+  const available=id=>concept.ids.includes(id)&&!feature(id).deferred;
+  for(const item of chosen){
+    const missing=item.requires.filter(id=>!available(id));
+    if(missing.length) issues.push(item.id+' needs '+labels(missing));
+    for(const id of item.conflicts) if(available(id)&&id>item.id) issues.push(item.id+' conflicts with '+id);
+    const holds=seed.get(item.id)?.held_by;
+    if(holds?.length) issues.push(item.id+' on hold · '+labels(holds));
+    if(item.priority==='Won’t') issues.push(item.id+' is marked Won’t.');
+  }
+  for(const f of state.features.filter(f=>f.phase===phases[state.concepts.indexOf(concept)]))
+    if((f.priority==='Must'||seed.get(f.id)?.priority==='Must')&&!available(f.id)) issues.push('Missing Must · '+f.id);
+  return issues;
+}
+function renderReview(){
+  $('goal-chart').replaceChildren(...state.concepts.map((c,i)=>{
+    const role=roles(state.team,i);
+    const el=element('section',undefined,i===state.active?'chosen':'');
+    const issues=issuesFor(c);
+    el.append(element('h3',c.name+(i===state.active?' · Editing':'')),element('p',role.name),
+      element('small',c.ids.length+' selected · '+issues.length+' flags'),element('small',labels(c.ids)));
+    return el;
+  }));
+  const c=current(), role=roles(state.team,state.active),issues=issuesFor(c);
+  const box=$('issues');
+  box.replaceChildren(element('h3',role.name),element('p',role.role),element('p',role.fallback),
+    element('h3','Current selection'));
+  for(const id of c.ids) box.append(element('small',id+' · '+nameOf(id)));
+  if(!issues.length) box.append(element('p','No recorded dependency or hold flags. Test fit before building.','good'));
+  for(const msg of issues) box.append(element('p',msg,'warn'));
+  const voted=state.features.filter(f=>state.votes[f.id]||f.tally);
+  box.append(element('h3','Team ballot · Both phases'));
+  if(!voted.length) box.append(element('small','No votes or tallies entered.'));
+  for(const f of voted) box.append(element('p',f.id+' · '+(state.votes[f.id]||0)+' personal · '+f.tally+' team'));
+  $('vote-summary').textContent=state.budget===null?'Waiting for a budget.':totalVotes()+' of '+state.budget+' spent · '+(state.budget-totalVotes())+' remaining';
+}
+function renderAll() {
+  $('team').value = state.team;
+
+  $('budget').value = state.budget ?? '';
+  renderRounds();
+  $('cap').value = state.cap;
+  $('concept').replaceChildren(...state.concepts.map(({name},index) => new Option(name,index)));
+  $('concept').value = state.active;
+  renderGoals();
+  renderFeatures();
+  renderReview();
+}
+let submitDialog;
+let returnFocus;
+function openDialog(title, content, action, submit) {
+  returnFocus = document.activeElement;
+  $('dialog-title').textContent = title;
+  $('dialog-body').replaceChildren(content);
+  $('dialog-error').hidden = true;
+  $('confirm').textContent = action;
+  submitDialog = submit;
+  $('dialog').showModal();
+}
+$('help').addEventListener('click',() => $('help-dialog').showModal());
+$('help-dialog').addEventListener('close',() => $('help').focus());
+$('cancel').addEventListener('click', () => $('dialog').close());
+$('dialog').addEventListener('close', () => {
+  if (returnFocus?.isConnected) returnFocus.focus();
+});
+$('dialog-form').addEventListener('submit', event => {
+  event.preventDefault();
+  try { submitDialog(new FormData(event.currentTarget)); }
+  catch (error) { $('dialog-error').textContent = error.message; $('dialog-error').hidden = false; }
+});
+function finishDialog(after) {
+  returnFocus = null;
+  $('dialog').close();
+  renderAll();
+  after?.();
+}
+function showMessage(title, text) {
+  openDialog(title,element('p',text),'Close',() => $('dialog').close());
+}
+function field(label, name, value, options = {}) {
+  const wrap = element('label',label, options.full ? 'full' : undefined);
+  const input = element(options.choices ? 'select' : options.multiline ? 'textarea' : 'input');
+  if (options.choices) input.append(...options.choices.map(choice => new Option(choice || 'Select an option',choice)));
+  else if (!options.multiline) input.type = options.type ?? 'text';
+  input.name = name;
+  input.value = value ?? '';
+  input.required = !!options.required;
+  input.readOnly = !!options.readOnly;
+  if (options.type === 'number') { input.min = options.min ?? 0; input.max = options.max ?? 1000; }
+  else if (!options.choices) input.maxLength = options.length ?? 250;
+  wrap.append(input);
+  return wrap;
+}
+function openGoal(goal) {
+  const form = element('div',undefined,'edit-grid');
+  form.append(field('Goal name','name',goal?.name,{required:true,full:true}),
+    field('Weight (0–10)','weight',goal?.weight ?? 5,{type:'number',max:10,required:true}));
+  if (goal && state.goals.length > 1) form.append(button('Remove goal',() => {
+    state.goals = state.goals.filter(item => item.id !== goal.id);
+    finishDialog(() => $('add-goal').focus());
+    announce(goal.name + ' removed.');
+  }));
+  openDialog(goal ? 'Edit design goal' : 'Add design goal',form,'Save goal',data => {
+    const next = {id:goal?.id ?? newId('g'), name:data.get('name').trim(),
+      weight:+data.get('weight')};
+    if (!next.name) throw new Error('Enter a goal name.');
+    if (goal) Object.assign(goal,next);
+    else state.goals.push(next);
+    finishDialog(() => $('weight-' + next.id).focus());
+    announce(next.name + ' saved.');
+  });
+}
+function openFeature(item){
+  const form=element('div',undefined,'edit-grid');
+  const ref=seed.get(item?.id);
+  form.append(field('Feature','name',item?.name,{full:true,required:true,readOnly:!!ref}),
+    field('Priority','priority',item?.priority??'Could',{choices:priorities,required:true}),
+    field('Added by','origin',item?.origin??'Student',{choices:item?[item.origin]:['Student','Mentor'],required:true}),
+    field('My votes','myVotes',state.votes[item?.id]??0,{type:'number',max:state.cap,required:true}),
+    field('Team tally','tally',item?.tally??0,{type:'number',max:10000,required:true}),
+    field('Rationale and conditions','reason',ref?[ref.rationale,...notes(ref)].join('\n\n'):item?.reason,
+      {full:true,required:true,readOnly:!!ref,multiline:true,length:5000}),
+    field('Local notes','note',item?.note,{full:true,multiline:true,length:1000}));
+  form.querySelector('[name=reason]').rows=ref?10:4;
+  openDialog(item?'Edit '+item.id:'Add feature to '+current().name,form,'Save',data=>{
+    const id=item?.id??newId('f');
+    const name=data.get('name').trim(), reason=data.get('reason').trim(), votes=+data.get('myVotes');
+    if(!name||!reason) throw Error('Enter a feature and rationale.');
+    if(votes>state.cap||totalVotes()-(state.votes[id]??0)+votes>(state.budget??0)||item?.deferred&&votes)
+      throw Error('Check the personal budget, per-item cap and deferred status.');
+    const next=item??{id,origin:data.get('origin'),phase:phases[state.active],family:'Local idea',requires:[],conflicts:[],deferred:false};
+    if(!ref) Object.assign(next,{name,reason});
+    Object.assign(next,{priority:data.get('priority'),tally:+data.get('tally'),note:data.get('note').trim()});
+    if(!item){state.features.push(next);resetFilters();}
+    if(votes)state.votes[id]=votes; else delete state.votes[id];
+    finishDialog(()=>focusFeature(id,'edit'));
+    announce(name+' saved.');
+  });
+}
+function previewCut(item,defer){
+  const affected=current().ids.map(feature).filter(f=>f.requires.includes(item.id));
+  const msg=(defer?'Remove from concept, defer and clear personal votes. ':'Remove from concept. ')+
+    'Direct dependents to check — '+labels(affected.map(f=>f.id))+'.';
+  openDialog(item.name,element('p',msg),defer?'Defer':'Remove',()=>{
+    current().ids=current().ids.filter(id=>id!==item.id);
+    if(defer){item.deferred=true;delete state.votes[item.id];}
+    state.history.push({item:item.name,action:defer?'Deferred':'Removed',round:roundNumber(),at:new Date().toISOString()});
+    finishDialog(()=>focusFeature(item.id,defer?'defer':'include'));
+    announce(item.name+(defer?' deferred.':' removed.'));
+  });
+}
+function updateVotesToLimits() {
+  let remaining = state.budget ?? 0;
+  for (const id of Object.keys(state.votes)) {
+    const used = Math.min(remaining,state.cap,state.votes[id]);
+    if (used) state.votes[id] = used;
+    else delete state.votes[id];
+    remaining -= used;
+  }
+}
+$('add-goal').addEventListener('click',() => openGoal());
+$('add-feature').addEventListener('click',() => openFeature());
+$('search').addEventListener('input',renderFeatures);
+const liveResults = $('live-results');
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--results-height',(getComputedStyle(liveResults).position==="sticky"?liveResults.offsetHeight:0) + 'px');
+}).observe(liveResults);
+$('scope').addEventListener('change',renderFeatures);
+$('concept').addEventListener('change',event => { state.active = +event.target.value; resetFilters(); renderFeatures(); renderReview(); });
+$('team').addEventListener('change',event => {
+  savedTeams.set(state.team,state);
+  state = savedTeams.get(event.target.value) ?? initialState(event.target.value);
+  resetFilters(); renderAll();
+  announce('Loaded team ' + state.team + '.');
+});
+function refreshVoteControls() {
+  for (const item of state.features) {
+    const vote = $('vote-' + item.id);
+    if (vote) updateVoteButton(vote,item);
+  }
+  renderReview();
+}
+$('budget').addEventListener('input',event => {
+  const field = event.currentTarget;
+  const value = field.value === '' ? null : field.valueAsNumber;
+  if (!field.validity.valid || (value ?? 0) < totalVotes() || value === state.budget) return;
+  state.budget = value;
+  refreshVoteControls();
+});
+for (const [id,min,max] of [['budget',0,100],['cap',1,100]]) {
+  $(id).addEventListener('change',event => {
+    const previous = totalVotes();
+    const value = event.target.value;
+    state[id] = value === '' ? (id === 'budget' ? null : state.cap) : int(value,min,max);
+    event.target.value = state[id] ?? '';
+    updateVotesToLimits();
+    refreshVoteControls();
+    if (totalVotes() < previous) announce('Votes adjusted to fit the round’s new limits.');
+  });
+}
+function renderRounds() {
+  $('round-heading').textContent = 'Voting round ' + roundNumber();
+  const target = $('round-results');
+  $('round-history').hidden = !state.rounds.length;
+  target.replaceChildren();
+  state.rounds.forEach((round,index) => {
+    const section = element('section');
+    section.append(element('h4','Round ' + (index + 1)),
+      element('p',(round.budget === null ? 'Budget unannounced' : round.budget + ' votes per person') + ' · Max ' + round.cap + ' per item','muted'));
+    const list = element('ul');
+    for (const {name,votes,tally} of round.results) {
+      list.append(element('li',name + ': ' + votes + ' personal · ' + tally + ' team'));
+    }
+    section.append(list.childElementCount ? list : element('p','No votes recorded.','muted'));
+    target.append(section);
+  });
+}
+$('next-round').addEventListener('click',() => {
+  const round = roundNumber();
+  openDialog('Start voting round ' + (round + 1),
+    element('p','Save round ' + round + ' and start a fresh ballot. The shortlist and concepts carry forward. Enter the next vote budget once it is announced.'),
+    'Save and start round',() => {
+      const results = state.features.map(item => ({
+        id:item.id, name:item.id+' · '+item.name, votes:state.votes[item.id] ?? 0, tally:item.tally
+      })).filter(item => item.votes || item.tally).sort((a,b) => b.tally - a.tally || b.votes - a.votes);
+      state.rounds.push({budget:state.budget,cap:state.cap,results});
+      state.budget = null;
+      state.votes = {};
+      state.features.forEach(item => { item.tally = 0; });
+      finishDialog(() => $('budget').focus());
+      announce('Voting round ' + roundNumber() + ' started. Budget pending.');
+    });
+});
+$('clear').addEventListener('click',() => {
+  state.votes = {}; renderFeatures(); renderReview();
+  ($('apply').disabled ? $('budget') : $('apply')).focus();
+  announce('Personal votes cleared.');
+});
+let themeOverridden = false;
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('theme').setAttribute('aria-pressed',String(dark));
+}
+setTheme(deviceTheme.matches);
+deviceTheme.addEventListener('change',event => {
+  if (!themeOverridden) setTheme(event.matches);
+});
+$('theme').addEventListener('click',() => {
+  themeOverridden = true;
+  setTheme(document.documentElement.dataset.theme !== 'dark');
+});
+function saveFile(filename,content,type) {
+  const url = URL.createObjectURL(new Blob([content],{type}));
+  const download = element('a');
+  download.href = url;
+  download.download = filename;
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+$('strategy').addEventListener('click',() => {
+  const guide = buildStrategyArticle();
+  $('strategy-content').replaceChildren(guide);
+  $('strategy-print').replaceChildren(guide.cloneNode(true));
+  $('strategy-dialog').showModal();
+  $('strategy-content').scrollTop = 0;
+});
+$('strategy-dialog').addEventListener('close',() => $('strategy').focus());
+$('strategy-print-button').addEventListener('click',() => window.print());
+$('strategy-save').addEventListener('click',() => {
+  saveFile('2023-charged-up-game-strategy.md',strategyMarkdown(),'text/markdown;charset=utf-8');
+  announce('Game strategy exported as Markdown.');
+});
+$('export').addEventListener('click',() => {
+  saveFile('charged-up-' + state.team + '-design.json',JSON.stringify(state,null,2),'application/json');
+  announce('Design snapshot exported.');
+});
+$('import').addEventListener('click',() => $('file').click());
+// A snapshot contains local decisions. Only this file supplies the evidence and approval state.
+function validate(data){
+  const num=(n,max,min=0)=>Number.isInteger(n)&&n>=min&&n<=max;
+  const str=s=>typeof s==='string'&&s.length<=5000;
+  const array=(a,max=500)=>Array.isArray(a)&&a.length<=max;
+  const unique=a=>new Set(a).size===a.length;
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const check=ok=>{if(!ok)throw Error('Invalid or incompatible ballot. Check the release, team, limits and feature references.');};
+  check(data?.version===3&&data.run===catalog.run_id&&data.release===catalog.release&&['2811','9567'].includes(data.team));
+  const fresh=initialState(data.team);
+  const fixed=new Map(fresh.features.map(f=>[f.id,f]));
+  const validLimits=r=>(r.budget===null||num(r.budget,100))&&num(r.cap,100,1);
+  check(validLimits(data)&&num(data.active,1)&&array(data.concepts,2)&&data.concepts.length===2&&array(data.features)&&array(data.history,10000));
+  check(array(data.goals,100)&&data.goals.length&&unique(data.goals.map(g=>g.id))&&
+    data.goals.every(g=>/^g[a-z0-9]+$/.test(g.id)&&str(g.name)&&num(g.weight,10)));
+  const all=new Map(data.features.map(f=>[f.id,f]));
+  check(all.size===data.features.length&&[...fixed.keys()].every(id=>all.has(id)));
+  for(const f of data.features){
+    const base=fixed.get(f.id);
+    check(phases.includes(f.phase)&&str(f.name)&&str(f.reason)&&str(f.note)&&str(f.family)&&priorities.includes(f.priority)&&
+      typeof f.deferred==='boolean'&&num(f.tally,10000));
+    if(base)check(['name','family','phase','origin','reason','requires','conflicts'].every(k=>same(f[k],base[k])));
+    else check(/^f[a-z0-9]+$/.test(f.id)&&['Student','Mentor'].includes(f.origin)&&same(f.requires,[])&&same(f.conflicts,[]));
+  }
+  data.concepts.forEach((c,i)=>check(c.name===seasonConceptNames[i]&&array(c.ids)&&unique(c.ids)&&c.ids.every(id=>all.get(id)?.phase===phases[i]&&!all.get(id).deferred)));
+  check(data.votes&&typeof data.votes==='object'&&!Array.isArray(data.votes)&&
+    Object.entries(data.votes).every(([id,n])=>all.has(id)&&!all.get(id).deferred&&num(n,data.cap,1))&&
+    Object.values(data.votes).reduce((a,b)=>a+b,0)<=(data.budget??0));
+  check(array(data.rounds,10000));
+  for(const r of data.rounds){
+    check(validLimits(r)&&array(r.results)&&unique(r.results.map(x=>x.id))&&r.results.every(x=>all.has(x.id)&&str(x.name)&&
+      num(x.tally,10000)&&num(x.votes,r.cap))&&r.results.reduce((n,x)=>n+x.votes,0)<=(r.budget??0));
+  }
+  return data;
+}
+$('file').addEventListener('change',async event=>{
+  const file=event.target.files[0]; event.target.value='';
+  if(!file)return;
+  try{
+    const ballot=validate(JSON.parse(await file.text()));
+    if(ballot.team!==state.team)savedTeams.set(state.team,state);
+    state=ballot; resetFilters(); renderAll();
+    announce('Imported team '+state.team+'.');
+  }catch(error){showMessage('Import failed',error.message);}
+});
+
+renderAll();
+</script>
+</body>
+</html>

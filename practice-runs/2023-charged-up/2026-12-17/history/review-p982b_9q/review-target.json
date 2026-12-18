@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "files": {
+    "manual.pdf": "b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8",
+    "analysis.md": "59c6a8d94c4373dda1f8a5ad40484a8226f391c3acd5af2bdf39d9a1858075f4",
+    "evidence.json": "740459068d692ad7cf8f02a7edbd74e521556d9c877525bb865e598b44fa1006"
+  }
+}
