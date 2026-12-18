@@ -20,7 +20,7 @@ if hashlib.sha256(pdf).hexdigest() != source['sha256']:
     sys.exit('Archived manual digest mismatch')
 dest.mkdir(parents=True)
 (dest / 'manual.pdf').write_bytes(pdf)
-for name in ['manifest.json', 'review-target.json', 'review.md', 'review.json',
+for name in ['status.json', 'manifest.json', 'review-target.json', 'review.md', 'review.json',
              'analysis.md', 'evidence.json', 'robot-design-draft.md', 'features.json',
              'numeric-review.md', 'run-report.md', 'dashboard', 'history']:
     item = here / name

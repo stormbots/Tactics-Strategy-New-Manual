@@ -1,0 +1,2672 @@
+{
+  "schema_version": 1,
+  "run_id": "charged-up-2026-12-17",
+  "release": "027c4864a22922fad5e8f613985e82b2e214bccef4bc8f5c69aeda52df33f50f",
+  "manual_url": "https://github.com/stormbots/Tactics-Strategy-New-Manual/blob/34a25086dc449499b9416cfb2526b3f4da671e6c/resources/frc/2023/2023FRCGameManual.pdf",
+  "revision": "CHARGED UP archived 2023 English PDF, created and modified 2023-04-11 11:18:39 PDT (metadata). No manual-wide revision found.",
+  "valuation_status": "pending",
+  "approval_ref": null,
+  "goals": [
+    "Scoring output",
+    "Speed",
+    "Maneuverability",
+    "Defense resilience",
+    "Reliability"
+  ],
+  "concepts": [
+    {
+      "team_id": "2811",
+      "concept": "early",
+      "name": "Hybrid scorer and midfield reserve",
+      "role": "Open with a stationary hybrid release if proven. Use the free flank for floor cubes and Single drops, reserve center gaps and call the return before entering the apron. Park clear of the ramps.",
+      "fallback": "If hybrids fill, screen in open midfield only when the team can spare a scorer. If handling fails, stay stowed and protect partner lanes. Leave upper triples and the platform to partners.",
+      "selected": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ]
+    },
+    {
+      "team_id": "2811",
+      "concept": "late",
+      "name": "Middle-row and shelf generalist",
+      "role": "Refit the proven drive for a short lift and wrist. Start stationary with a tested middle release or hold. In Teleop cross to the Double after coordinating slots, retract with one piece and fill assigned middle triples. Approach the station solo only when allocated and proven.",
+      "fallback": "If the shelf is busy, wait clear or switch to a safe screen. Use low discharge on carried pieces when alignment is poor. Park when partners need the deck. Refit the early cartridge between matches if shelf service fails and inspection permits.",
+      "selected": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ]
+    },
+    {
+      "team_id": "9567",
+      "concept": "early",
+      "name": "Kit with a passive cube guide",
+      "role": "Keep the inspected kit drive. Hold through AUTO without a loose preload. In Teleop guide one available floor cube into a free hybrid. Return early to Park.",
+      "fallback": "If the insert fails fit checks, remove it before inspection or seek reinspection as required. Run the drive alone and leave the loading queue open.",
+      "selected": [
+        "K1"
+      ]
+    },
+    {
+      "team_id": "9567",
+      "concept": "late",
+      "name": "Retain the guide and test an exit",
+      "role": "Recheck guide fit after wear. Keep the early Teleop and Park role. Test a single straight AUTO exit on an assigned flank with no preload.",
+      "fallback": "Stay stationary if braking or partner clearance is uncertain. Skip station entry and leave upper nodes to partners.",
+      "selected": [
+        "K1R"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "E1",
+      "name": "Protected drive and inspection package",
+      "type": "Chassis",
+      "origin": "Codex",
+      "rationale": "A low-mounted battery, protected harness and accessible breaker keep a one-face drive serviceable after crossing the cable. Gauge the actual bumper envelope.",
+      "claim_ids": [
+        "BASELINE",
+        "SIGNOFF",
+        "SIZE",
+        "ARMOR",
+        "MASS",
+        "POWER",
+        "SIGNAL",
+        "CHANGE",
+        "STOW",
+        "RAIL",
+        "CABLE"
+      ],
+      "citations": [
+        {
+          "pdf_page": 76,
+          "locator": "R101"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R102, R104 Fig 9-1"
+        },
+        {
+          "pdf_page": 78,
+          "locator": "R105 Fig 9-2"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R103"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R407"
+        },
+        {
+          "pdf_page": 83,
+          "locator": "R401"
+        },
+        {
+          "pdf_page": 84,
+          "locator": "Fig 9-3"
+        },
+        {
+          "pdf_page": 85,
+          "locator": "R402–405 Fig 9-4"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R406"
+        },
+        {
+          "pdf_page": 113,
+          "locator": "I103–104"
+        },
+        {
+          "pdf_page": 114,
+          "locator": "I104–105"
+        },
+        {
+          "pdf_page": 54,
+          "locator": "G108–109"
+        },
+        {
+          "pdf_page": 55,
+          "locator": "Fig 7-3"
+        },
+        {
+          "pdf_page": 19,
+          "locator": "§5.1"
+        },
+        {
+          "pdf_page": 20,
+          "locator": "Fig 5-5"
+        }
+      ],
+      "pdf_pages": [
+        19,
+        20,
+        54,
+        55,
+        76,
+        77,
+        78,
+        83,
+        84,
+        85,
+        86,
+        113,
+        114
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 19, 20, 54, 55, 76, 77, 78, 83, 84, 85, 86, 113, 114",
+      "requires": [],
+      "conflicts": [],
+      "tradeoffs": [
+        "Turning to align needs more apron space than strafing. Leave a clear front bay for exactly one cartridge."
+      ],
+      "verification_checks": [
+        "Verify mass, access, wiring, bumpers and stow per the inspection plan and complete ten loaded out-and-back runs over the cable with no grounding, loose connectors or unstowed travel."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Must",
+      "priority_rationale": "Every role needs inspected mobility. Start with a compact differential drive if parts are available.",
+      "held_by": [],
+      "roi": "One chassis supports all trials. Preserve practice time by keeping the controller layout and wheel service simple.",
+      "alternative": "Use an existing legal lateral drive if a matched approach test saves time without reducing repair access.",
+      "goal_metric": "Maneuverability",
+      "goal_note": "Route coverage on twenty approach poses versus an untuned chassis. A pose counts only if the loaded robot stops square within one bumper width of the mark inside 10 s.",
+      "effort_person_hours": {
+        "low": 54,
+        "plan": [
+          12,
+          26,
+          16,
+          12
+        ],
+        "high": 90,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Maneuverability",
+        "without": 60,
+        "low": 65,
+        "high": 90,
+        "benchmark": 20,
+        "direction": 1,
+        "unit": "%",
+        "with": 80
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": null,
+        "Maneuverability": [
+          3,
+          10,
+          15
+        ],
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "E2",
+      "name": "Low roller cartridge",
+      "type": "Handling",
+      "origin": "Codex",
+      "rationale": "A reversible compliant roller pivots over the bumper to collect a floor cube, retains one piece and releases gently into a hybrid. Try upright cones after cubes.",
+      "claim_ids": [
+        "HAND",
+        "LOW",
+        "COUNT",
+        "ONE",
+        "OBJECT",
+        "SAFETY",
+        "GRID",
+        "FEED",
+        "THROW"
+      ],
+      "citations": [
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 61,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 62,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 36,
+          "locator": "§5.8.1 Fig 5-26"
+        },
+        {
+          "pdf_page": 37,
+          "locator": "§5.8.2 Fig 5-27"
+        },
+        {
+          "pdf_page": 51,
+          "locator": "§6.7"
+        },
+        {
+          "pdf_page": 78,
+          "locator": "R201–203"
+        },
+        {
+          "pdf_page": 79,
+          "locator": "R203–206"
+        },
+        {
+          "pdf_page": 25,
+          "locator": "Figs 5-12–13"
+        },
+        {
+          "pdf_page": 26,
+          "locator": "§5.5 Fig 5-14"
+        },
+        {
+          "pdf_page": 27,
+          "locator": "Fig 5-15"
+        },
+        {
+          "pdf_page": 73,
+          "locator": "H503–506"
+        },
+        {
+          "pdf_page": 66,
+          "locator": "H110"
+        },
+        {
+          "pdf_page": 62,
+          "locator": "G404–405"
+        },
+        {
+          "pdf_page": 67,
+          "locator": "H201 example f"
+        },
+        {
+          "pdf_page": 48,
+          "locator": "Table 6-2"
+        }
+      ],
+      "pdf_pages": [
+        25,
+        26,
+        27,
+        36,
+        37,
+        45,
+        46,
+        48,
+        51,
+        61,
+        62,
+        66,
+        67,
+        73,
+        78,
+        79
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 25, 26, 27, 36, 37, 45, 46, 48, 51, 61, 62, 66, 67, 73, 78, 79",
+      "requires": [
+        "E1"
+      ],
+      "conflicts": [
+        "E5"
+      ],
+      "tradeoffs": [
+        "The front pivot sweeps through the bay used by E5. Cone mass and cube fragility demand adjustable grip."
+      ],
+      "verification_checks": [
+        "In ten trials per intended pose, retain and score at least eight, with zero tears, uncontrolled launches or second pieces. Demonstrate disabled removal."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Must",
+      "priority_rationale": "This is the minimum useful scoring prototype for the assigned role. Keep the interface removable.",
+      "held_by": [],
+      "roi": "One device covers pickup, carrying and low release. A separate transfer adds another jam point.",
+      "alternative": "Switch to the simpler E5 if rollers damage cubes or lose repeated cable crossings. Leave cone work to partners if retention fails.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Three fresh isolated hybrid attempts in 105 s at 2 points per make. Assume one, two or three retained deliveries versus none. No Link, AUTO or cone premium.",
+      "effort_person_hours": {
+        "low": 26,
+        "plan": [
+          7,
+          13,
+          9,
+          7
+        ],
+        "high": 52,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 2,
+        "high": 6,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 4
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          2,
+          4,
+          6
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "E3",
+      "name": "Stationary preload release",
+      "type": "Autonomous",
+      "origin": "Codex",
+      "rationale": "Use a guarded release preset at a legal, pre-aligned start. End the routine stowed without commanding the drivetrain.",
+      "claim_ids": [
+        "READY",
+        "INPUT",
+        "COUNT",
+        "ROW",
+        "CLOCK",
+        "SETTLE",
+        "ABORT"
+      ],
+      "citations": [
+        {
+          "pdf_page": 71,
+          "locator": "H309"
+        },
+        {
+          "pdf_page": 67,
+          "locator": "H301"
+        },
+        {
+          "pdf_page": 68,
+          "locator": "H301–302"
+        },
+        {
+          "pdf_page": 43,
+          "locator": "§6.1, Fig 6-1"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§6.1.2"
+        },
+        {
+          "pdf_page": 72,
+          "locator": "H401–403, H501–502"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "Fig 6-2"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§§6.2–6.3"
+        },
+        {
+          "pdf_page": 42,
+          "locator": "§5.10, Table 5-3"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4 A–D and following text"
+        }
+      ],
+      "pdf_pages": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        67,
+        68,
+        71,
+        72
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 42, 43, 44, 45, 46, 47, 67, 68, 71, 72",
+      "requires": [
+        "E2"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "This consumes one hybrid node. Do not count its Teleop replacement again."
+      ],
+      "verification_checks": [
+        "From ten legal starts per side retain at least eight scores through assessment, never move the chassis into a partner path and stop the roller on timeout."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Should",
+      "priority_rationale": "A quiet start leaves both departure lanes available. Cancel the release if placement cannot be guaranteed.",
+      "held_by": [],
+      "roi": "The same roller can earn a retained AUTO score with little new hardware.",
+      "alternative": "Hold position without a preload when the intended cell is occupied or the release path is uncertain.",
+      "goal_metric": "Scoring output",
+      "goal_note": "One bottom AUTO piece retained with 50%, 80% or 100% probability versus no release and no later use of that cell. Compare against delayed scoring separately.",
+      "effort_person_hours": {
+        "low": 6,
+        "plan": [
+          2,
+          1,
+          4,
+          3
+        ],
+        "high": 16,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 1.5,
+        "high": 3,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 2.4
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          2,
+          2,
+          3
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "E4",
+      "name": "Stow, screen and park controls",
+      "type": "Driver practice",
+      "origin": "Codex",
+      "rationale": "A stow indicator and practiced retreat let the driver disengage early, leave a partner lane and Park with all bumpers inside Community.",
+      "claim_ids": [
+        "RELEASE",
+        "DEFEND",
+        "DENY",
+        "PIN",
+        "RIGHT",
+        "SHIELD",
+        "STOW",
+        "BASE",
+        "SETTLE",
+        "PARKWAY"
+      ],
+      "citations": [
+        {
+          "pdf_page": 56,
+          "locator": "G202–203"
+        },
+        {
+          "pdf_page": 57,
+          "locator": "G203 examples"
+        },
+        {
+          "pdf_page": 58,
+          "locator": "G207"
+        },
+        {
+          "pdf_page": 59,
+          "locator": "Fig 7-4 G208"
+        },
+        {
+          "pdf_page": 59,
+          "locator": "G209"
+        },
+        {
+          "pdf_page": 54,
+          "locator": "G108–109"
+        },
+        {
+          "pdf_page": 55,
+          "locator": "Fig 7-3"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4 A–D and following text"
+        }
+      ],
+      "pdf_pages": [
+        45,
+        47,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 45, 47, 54, 55, 56, 57, 58, 59",
+      "requires": [
+        "E1"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Pressuring a carrier displaces scoring. Avoid protected volumes. For a pin break well before five seconds, establish six feet of separation and wait at least three seconds."
+      ],
+      "verification_checks": [
+        "Run ten pressured returns with legal separation, no contact at protected tape and no penalties. Park cleanly on at least eight after settling."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Should",
+      "priority_rationale": "Give the driver an alternate assignment when the available hybrids run out.",
+      "held_by": [],
+      "roi": "Reusing driver feedback costs less practice than adding a dedicated defensive mechanism. No denied points assumed.",
+      "alternative": "Stay on offense if alliance cycle demand is high. Withdraw immediately on protected-zone or tipping risk.",
+      "goal_metric": "Defense resilience",
+      "goal_note": "Fraction of assigned exits completed under matched legal pressure versus no cues. No credit for denial or Park points.",
+      "effort_person_hours": {
+        "low": 6,
+        "plan": [
+          1,
+          1,
+          3,
+          5
+        ],
+        "high": 14,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Defense resilience",
+        "without": 55,
+        "low": 50,
+        "high": 80,
+        "benchmark": 20,
+        "direction": 1,
+        "unit": "%",
+        "with": 70
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": [
+          -3,
+          8,
+          13
+        ],
+        "Reliability": null
+      },
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "E5",
+      "name": "Fixed passive cube guide",
+      "type": "Handling",
+      "origin": "Codex",
+      "rationale": "A fixed shallow guide corrals one floor cube into a hybrid. Keep it inside the perimeter with legal corner protection.",
+      "claim_ids": [
+        "LOW",
+        "GRID",
+        "COUNT",
+        "ARMOR",
+        "ONE",
+        "CARE"
+      ],
+      "citations": [
+        {
+          "pdf_page": 25,
+          "locator": "Figs 5-12–13"
+        },
+        {
+          "pdf_page": 26,
+          "locator": "§5.5 Fig 5-14"
+        },
+        {
+          "pdf_page": 27,
+          "locator": "Fig 5-15"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 83,
+          "locator": "R401"
+        },
+        {
+          "pdf_page": 84,
+          "locator": "Fig 9-3"
+        },
+        {
+          "pdf_page": 85,
+          "locator": "R402–405 Fig 9-4"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R406"
+        },
+        {
+          "pdf_page": 61,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 62,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 60,
+          "locator": "G301"
+        },
+        {
+          "pdf_page": 61,
+          "locator": "G401–402"
+        }
+      ],
+      "pdf_pages": [
+        25,
+        26,
+        27,
+        45,
+        46,
+        60,
+        61,
+        62,
+        83,
+        84,
+        85,
+        86
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 25, 26, 27, 45, 46, 60, 61, 62, 83, 84, 85, 86",
+      "requires": [
+        "E1"
+      ],
+      "conflicts": [
+        "E2"
+      ],
+      "tradeoffs": [
+        "In this layout the fixed guide occupies E2’s pivot path. Pushing is vulnerable to traffic and still requires control discipline."
+      ],
+      "verification_checks": [
+        "Check corner gauges and complete eight of ten guided pushes without trapping a cube, crossing a divider or displacing a second piece."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Could",
+      "priority_rationale": "Fallback only. It cannot provide E3’s captive release.",
+      "held_by": [],
+      "roi": "Few parts can recover low scoring if the roller prototype slips schedule.",
+      "alternative": "Prefer E2 once it can carry a cube over the cable reliably.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Two isolated bottom attempts yield zero, one or two makes versus an empty bay. Substitute for E2 and remove E3.",
+      "effort_person_hours": {
+        "low": 5,
+        "plan": [
+          2,
+          3,
+          1,
+          2
+        ],
+        "high": 13,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 0,
+        "high": 4,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 2
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          0,
+          2,
+          4
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "E6",
+      "name": "Moving AUTO exit after release",
+      "type": "Autonomous",
+      "origin": "Codex",
+      "rationale": "Add an outer departure only after confirming the rear bumper clears Community and the whole mechanism stops before the restricted half.",
+      "claim_ids": [
+        "AUTODEC",
+        "Q-AUTO",
+        "ABORT",
+        "BASE",
+        "HALF",
+        "READY",
+        "CLOCK",
+        "SURVEY"
+      ],
+      "citations": [
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 60,
+          "locator": "G302–303"
+        },
+        {
+          "pdf_page": 71,
+          "locator": "H309"
+        },
+        {
+          "pdf_page": 67,
+          "locator": "H301"
+        },
+        {
+          "pdf_page": 68,
+          "locator": "H301–302"
+        },
+        {
+          "pdf_page": 43,
+          "locator": "§6.1, Fig 6-1"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§6.1.2"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§§6.2–6.3"
+        },
+        {
+          "pdf_page": 42,
+          "locator": "§5.10, Table 5-3"
+        },
+        {
+          "pdf_page": 119,
+          "locator": "§§11.3–11.4 T301, T401"
+        }
+      ],
+      "pdf_pages": [
+        42,
+        43,
+        44,
+        47,
+        60,
+        67,
+        68,
+        71,
+        119
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 42, 43, 44, 47, 60, 67, 68, 71, 119",
+      "requires": [
+        "E3"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Wheel slip may cost the preload or block another start. An opposite-side incursion risks more than the mobility award."
+      ],
+      "verification_checks": [
+        "Use twenty offset starts per side in legal practice. Require zero incursions or partner overlaps through transition, at least eighteen full exits and no decline in retained releases."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Could",
+      "priority_rationale": "Hold deployment until mirrored runs prove the braking margin.",
+      "held_by": [
+        "AUTODEC",
+        "Q-AUTO"
+      ],
+      "roi": "Mobility is available without a second pickup. Preserve the existing release first.",
+      "alternative": "Keep E3 when offsets or partner assignments change.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Increment over E3 at equal preload retention. A full exit pays 3 at assumed 30%, 70% or 90% success. Invalid if scores or partner routes change.",
+      "effort_person_hours": {
+        "low": 9,
+        "plan": [
+          3,
+          1,
+          5,
+          6
+        ],
+        "high": 24,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 0.9,
+        "high": 2.7,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 2.1
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          1,
+          2,
+          3
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "held",
+      "approval_ref": null
+    },
+    {
+      "id": "E7",
+      "name": "Freeze the Single route",
+      "type": "Strategy",
+      "origin": "Codex",
+      "rationale": "Test a fixed Single queue against opportunistic collection of available floor cubes with the same destination.",
+      "claim_ids": [
+        "CYCLEDEC",
+        "Q-CYCLE",
+        "QUEUE",
+        "RAIL",
+        "WALL",
+        "SINGLE",
+        "DOUBLE",
+        "FEED"
+      ],
+      "citations": [
+        {
+          "pdf_page": 28,
+          "locator": "§5.6 Fig 5-17"
+        },
+        {
+          "pdf_page": 29,
+          "locator": "Fig 5-18"
+        },
+        {
+          "pdf_page": 30,
+          "locator": "§5.6.2 Fig 5-19"
+        },
+        {
+          "pdf_page": 31,
+          "locator": "Figs 5-20–21"
+        },
+        {
+          "pdf_page": 73,
+          "locator": "H503–506"
+        },
+        {
+          "pdf_page": 66,
+          "locator": "H110"
+        }
+      ],
+      "pdf_pages": [
+        28,
+        29,
+        30,
+        31,
+        66,
+        73
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 28, 29, 30, 31, 66, 73",
+      "requires": [
+        "E2"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Long queues can erase the entire advantage. A shelf-only fallback needs different hardware."
+      ],
+      "verification_checks": [
+        "Alternate twenty full runs per policy at equal traffic, log misses and late returns, and require better retained points per second with no station loss before reconsidering."
+      ],
+      "team_id": "2811",
+      "concept": "early",
+      "priority": "Won’t",
+      "priority_rationale": "Do not lock the route before traffic and drops are measured.",
+      "held_by": [
+        "CYCLEDEC",
+        "Q-CYCLE"
+      ],
+      "roi": "An unchanging approach may reduce search time without new hardware.",
+      "alternative": "Keep both flank choices and use unclaimed floor pieces when faster.",
+      "goal_metric": "Speed",
+      "goal_note": "Loaded route seconds including waiting under identical demand. Compare a flexible 16 s reference with a fixed path. Do not convert speed to extra scores.",
+      "effort_person_hours": {
+        "low": 4,
+        "plan": [
+          1,
+          0,
+          2,
+          4
+        ],
+        "high": 11,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Speed",
+        "without": 16,
+        "low": 12,
+        "high": 20,
+        "benchmark": 2,
+        "direction": -1,
+        "unit": "seconds",
+        "with": 15
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": [
+          -20,
+          5,
+          20
+        ],
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "held",
+      "approval_ref": null
+    },
+    {
+      "id": "L1",
+      "name": "Refit and requalify the base",
+      "type": "Chassis",
+      "origin": "Codex",
+      "rationale": "Keep E1’s inspected drive, remove the low cartridge and add a low central lift interface, strain relief and stow limit.",
+      "claim_ids": [
+        "SIGNOFF",
+        "BASELINE",
+        "CHANGE",
+        "MASS",
+        "SIZE",
+        "SAFETY",
+        "POWER",
+        "ARMOR",
+        "STOW"
+      ],
+      "citations": [
+        {
+          "pdf_page": 113,
+          "locator": "I103–104"
+        },
+        {
+          "pdf_page": 114,
+          "locator": "I104–105"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R103"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R407"
+        },
+        {
+          "pdf_page": 76,
+          "locator": "R101"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R102, R104 Fig 9-1"
+        },
+        {
+          "pdf_page": 78,
+          "locator": "R105 Fig 9-2"
+        },
+        {
+          "pdf_page": 78,
+          "locator": "R201–203"
+        },
+        {
+          "pdf_page": 79,
+          "locator": "R203–206"
+        },
+        {
+          "pdf_page": 83,
+          "locator": "R401"
+        },
+        {
+          "pdf_page": 84,
+          "locator": "Fig 9-3"
+        },
+        {
+          "pdf_page": 85,
+          "locator": "R402–405 Fig 9-4"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R406"
+        },
+        {
+          "pdf_page": 54,
+          "locator": "G108–109"
+        },
+        {
+          "pdf_page": 55,
+          "locator": "Fig 7-3"
+        }
+      ],
+      "pdf_pages": [
+        54,
+        55,
+        76,
+        77,
+        78,
+        79,
+        83,
+        84,
+        85,
+        86,
+        113,
+        114
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 54, 55, 76, 77, 78, 79, 83, 84, 85, 86, 113, 114",
+      "requires": [],
+      "conflicts": [],
+      "tradeoffs": [
+        "The mast can block visibility, breaker access and battery removal. The union of all inspected hardware still matters."
+      ],
+      "verification_checks": [
+        "Weigh the actual configurations and union. Run ten loaded cable crossings and demonstrate a battery change and safe unpowered extraction without disturbing the mast."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Must",
+      "priority_rationale": "All late layouts assume this drive survives. Verify reserve mass and power before cutting uprights.",
+      "held_by": [],
+      "roi": "Retaining the drive preserves operator practice and spares. Only refit labor belongs here.",
+      "alternative": "Continue the early robot if the lift cannot leave access or weight margin.",
+      "goal_metric": "Reliability",
+      "goal_note": "Fault-free chassis runs after a mock payload change, versus the same drive with a temporary fixture. Exclude scoring accuracy.",
+      "effort_person_hours": {
+        "low": 12,
+        "plan": [
+          4,
+          4,
+          5,
+          5
+        ],
+        "high": 30,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Reliability",
+        "without": 75,
+        "low": 70,
+        "high": 95,
+        "benchmark": 20,
+        "direction": 1,
+        "unit": "%",
+        "with": 85
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": [
+          -3,
+          5,
+          10
+        ]
+      },
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "L2",
+      "name": "Short lift and shared shelf wrist",
+      "type": "Handling",
+      "origin": "Codex",
+      "rationale": "Use one controlled wrist for the 37⅜ in Double shelf and the middle row. Receive an upright cone or cube, retract, align, place and back straight out. Keep a low preset.",
+      "claim_ids": [
+        "MID",
+        "ANCHOR",
+        "TARGET",
+        "DOUBLE",
+        "FEED",
+        "COUNT",
+        "ROW",
+        "STOW",
+        "LIMIT",
+        "ONE"
+      ],
+      "citations": [
+        {
+          "pdf_page": 26,
+          "locator": "§5.5"
+        },
+        {
+          "pdf_page": 27,
+          "locator": "Figs 5-15–16"
+        },
+        {
+          "pdf_page": 30,
+          "locator": "§5.6.2 Fig 5-19"
+        },
+        {
+          "pdf_page": 31,
+          "locator": "Figs 5-20–21"
+        },
+        {
+          "pdf_page": 73,
+          "locator": "H503–506"
+        },
+        {
+          "pdf_page": 66,
+          "locator": "H110"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "Fig 6-2"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 54,
+          "locator": "G108–109"
+        },
+        {
+          "pdf_page": 55,
+          "locator": "Fig 7-3"
+        },
+        {
+          "pdf_page": 52,
+          "locator": "G106"
+        },
+        {
+          "pdf_page": 53,
+          "locator": "G107 Fig 7-1"
+        },
+        {
+          "pdf_page": 54,
+          "locator": "Fig 7-2"
+        },
+        {
+          "pdf_page": 61,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 62,
+          "locator": "G403"
+        }
+      ],
+      "pdf_pages": [
+        26,
+        27,
+        30,
+        31,
+        45,
+        46,
+        47,
+        52,
+        53,
+        54,
+        55,
+        61,
+        62,
+        66,
+        73
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 26, 27, 30, 31, 45, 46, 47, 52, 53, 54, 55, 61, 62, 66, 73",
+      "requires": [
+        "L1"
+      ],
+      "conflicts": [
+        "L7"
+      ],
+      "tradeoffs": [
+        "The short mast occupies the only mount for L7. No direct floor pickup. Avoid portal entry until hands are clear."
+      ],
+      "verification_checks": [
+        "With full bumpers complete eight of ten shelf-to-middle runs per piece, no fin strikes or unsupported drops, and retract safely to low stow on timeout."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Must",
+      "priority_rationale": "The middle row adds cone access for upper Links without the full top reach.",
+      "held_by": [],
+      "roi": "Sharing the wrist eliminates a handoff. It owns the entire placement gain, including alignment help.",
+      "alternative": "Keep E2 if shelf waits or release failures outweigh the additional row value.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Three isolated opportunities in the same 105 s. Compare two bottom makes with one, two or three middle makes. Fixed partner allocation and no Link change.",
+      "effort_person_hours": {
+        "low": 40,
+        "plan": [
+          13,
+          21,
+          14,
+          12
+        ],
+        "high": 85,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 4,
+        "low": 3,
+        "high": 9,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 6
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          -1,
+          2,
+          5
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "L3",
+      "name": "Alignment presets and manual override",
+      "type": "Controls",
+      "origin": "Codex",
+      "rationale": "Use local presets and approach marks. Show a tag correction only with plausible pose, age and ID. Leave release to the driver.",
+      "claim_ids": [
+        "SENSORS",
+        "SENSE",
+        "SIGNAL",
+        "TARGET",
+        "SURVEY",
+        "FACE-K"
+      ],
+      "citations": [
+        {
+          "pdf_page": 38,
+          "locator": "Fig 5-29"
+        },
+        {
+          "pdf_page": 39,
+          "locator": "§5.9.1 Fig 5-30"
+        },
+        {
+          "pdf_page": 40,
+          "locator": "§5.9.2 Fig 5-31"
+        },
+        {
+          "pdf_page": 41,
+          "locator": "Figs 5-32–33"
+        },
+        {
+          "pdf_page": 103,
+          "locator": "R701–704"
+        },
+        {
+          "pdf_page": 104,
+          "locator": "R705–709"
+        },
+        {
+          "pdf_page": 106,
+          "locator": "R712–714"
+        },
+        {
+          "pdf_page": 107,
+          "locator": "R715–718"
+        },
+        {
+          "pdf_page": 110,
+          "locator": "R901"
+        },
+        {
+          "pdf_page": 111,
+          "locator": "R901–905"
+        },
+        {
+          "pdf_page": 26,
+          "locator": "§5.5"
+        },
+        {
+          "pdf_page": 27,
+          "locator": "Figs 5-15–16"
+        },
+        {
+          "pdf_page": 119,
+          "locator": "§§11.3–11.4 T301, T401"
+        }
+      ],
+      "pdf_pages": [
+        26,
+        27,
+        38,
+        39,
+        40,
+        41,
+        103,
+        104,
+        106,
+        107,
+        110,
+        111,
+        119
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 26, 27, 38, 39, 40, 41, 103, 104, 106, 107, 110, 111, 119",
+      "requires": [
+        "L2"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Cable routing and view can fail at full extension. Avoid waiting indefinitely for a tag."
+      ],
+      "verification_checks": [
+        "Cover the tag on alternate approaches. In twenty positions require no automatic releases and at least sixteen centered approaches within 8 s. Check radio traffic under load."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Should",
+      "priority_rationale": "Tight clearance makes a recoverable alignment error cheaper than a blind extension.",
+      "held_by": [],
+      "roi": "A cue can improve positioning without adding another axis. Score gains stay with L2.",
+      "alternative": "Use visual marks alone if acquisition delay outweighs the correction.",
+      "goal_metric": "Maneuverability",
+      "goal_note": "Percentage of a fixed set of approach poses reached within 8 s versus marks alone. No conversion to extra makes.",
+      "effort_person_hours": {
+        "low": 12,
+        "plan": [
+          4,
+          3,
+          7,
+          6
+        ],
+        "high": 32,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Maneuverability",
+        "without": 65,
+        "low": 60,
+        "high": 90,
+        "benchmark": 20,
+        "direction": 1,
+        "unit": "%",
+        "with": 80
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": null,
+        "Maneuverability": [
+          -3,
+          8,
+          13
+        ],
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "L4",
+      "name": "Solo pitch cue and park fallback",
+      "type": "Endgame",
+      "origin": "Codex",
+      "rationale": "Carry the mechanism low, approach a free long ramp, slow through the pivot and cross-check pitch against the lamps. Park before time runs out if entry is blocked.",
+      "claim_ids": [
+        "SENSORS",
+        "PIVOT",
+        "LEVEL",
+        "DOCK",
+        "SETTLE",
+        "BASE",
+        "LAST"
+      ],
+      "citations": [
+        {
+          "pdf_page": 22,
+          "locator": "Fig 5-9"
+        },
+        {
+          "pdf_page": 23,
+          "locator": "§5.4 Fig 5-10"
+        },
+        {
+          "pdf_page": 23,
+          "locator": "§5.4"
+        },
+        {
+          "pdf_page": 24,
+          "locator": "Table 5-1 Fig 5-11"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "§6.4.2, Table 6-2"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4 A–D and following text"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        }
+      ],
+      "pdf_pages": [
+        22,
+        23,
+        24,
+        45,
+        47
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 22, 23, 24, 45, 47",
+      "requires": [
+        "L1"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Late corrective motion can cost the deck. Keep lift stowed, test both directions and confirm no partner requires the approach."
+      ],
+      "verification_checks": [
+        "On ten solo loaded entries secure at least eight Docks with six Engaged, no tipping and clean aborts. Check contacts three seconds after zero."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Should",
+      "priority_rationale": "Provide a solo finish without assuming partner support.",
+      "held_by": [],
+      "roi": "Reuse attitude sensing. The payoff depends on the final contact state and last score forgone.",
+      "alternative": "Choose Park if safe arrival plus settling exceeds time left or another robot is committed.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Compare certain Park with solo Engage or zero at 20%, 60%, 90% chance, no displaced cycle or partner change. Dock-only outcomes need a new calculation.",
+      "effort_person_hours": {
+        "low": 8,
+        "plan": [
+          2,
+          2,
+          4,
+          6
+        ],
+        "high": 22,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 2,
+        "low": 2,
+        "high": 9,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 6
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          0,
+          4,
+          7
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "L5",
+      "name": "Stationary middle preload preset",
+      "type": "Autonomous",
+      "origin": "Codex",
+      "rationale": "Index a legal start to the assigned middle node, execute only the stationary place and retract sequence and hold the drive.",
+      "claim_ids": [
+        "ABORT",
+        "CLOCK",
+        "READY",
+        "COUNT",
+        "ROW",
+        "SETTLE",
+        "INPUT"
+      ],
+      "citations": [
+        {
+          "pdf_page": 44,
+          "locator": "§§6.2–6.3"
+        },
+        {
+          "pdf_page": 42,
+          "locator": "§5.10, Table 5-3"
+        },
+        {
+          "pdf_page": 71,
+          "locator": "H309"
+        },
+        {
+          "pdf_page": 67,
+          "locator": "H301"
+        },
+        {
+          "pdf_page": 68,
+          "locator": "H301–302"
+        },
+        {
+          "pdf_page": 43,
+          "locator": "§6.1, Fig 6-1"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§6.1.2"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "Fig 6-2"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4 A–D and following text"
+        },
+        {
+          "pdf_page": 72,
+          "locator": "H401–403, H501–502"
+        }
+      ],
+      "pdf_pages": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        67,
+        68,
+        71,
+        72
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 42, 43, 44, 45, 46, 47, 67, 68, 71, 72",
+      "requires": [
+        "L2"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "A stalled lift can delay the first trip. Retain a tested low preset with a legal start position."
+      ],
+      "verification_checks": [
+        "Retain at least eight of ten middle preloads on each side with no start violation or residual motion at transition. Force a sensor failure and verify safe stop."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Should",
+      "priority_rationale": "The new wrist needs its own validation. Disable the preset on a bad start.",
+      "held_by": [],
+      "roi": "Reuse L2 stops and compare against the earlier bottom release at equal partner access.",
+      "alternative": "Choose the low preset if retained middle success falls below three quarters of low success at equal risk.",
+      "goal_metric": "Scoring output",
+      "goal_note": "At 4 per middle make assume 40%, 80%, 100% retention versus a 3-point low release at 80%. No extra mobility credit.",
+      "effort_person_hours": {
+        "low": 6,
+        "plan": [
+          2,
+          1,
+          3,
+          4
+        ],
+        "high": 16,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 2.4,
+        "low": 1.6,
+        "high": 4,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 3.2
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          -1,
+          1,
+          2
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "L6",
+      "name": "Two-robot platform procedure",
+      "type": "Endgame",
+      "origin": "Codex",
+      "rationale": "Name the caller, park a third robot away from the ramps and test staggered loading with the actual partner.",
+      "claim_ids": [
+        "JOINTDEC",
+        "Q-JOINT",
+        "THIRD",
+        "FINISH",
+        "BANK",
+        "SIDE",
+        "PIVOT",
+        "DOCK",
+        "SETTLE",
+        "RP"
+      ],
+      "citations": [
+        {
+          "pdf_page": 22,
+          "locator": "Fig 5-9"
+        },
+        {
+          "pdf_page": 23,
+          "locator": "§5.4 Fig 5-10"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "§6.4.2, Table 6-2"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4 A–D and following text"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 48,
+          "locator": "Table 6-2 continued"
+        }
+      ],
+      "pdf_pages": [
+        22,
+        23,
+        45,
+        47,
+        48
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 22, 23, 45, 47, 48",
+      "requires": [
+        "L4"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "An undocked contact can remove both engagement bonuses. Do not add this joint delta to a solo projection."
+      ],
+      "verification_checks": [
+        "Measure both loaded widths, wheel support and pitch. Record twenty joint outcomes through assessment, including failed second entries. Require positive net value versus solo plus Park and a tested abort call."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Could",
+      "priority_rationale": "Hold the formation until both robots remain supported and the abort is repeatable.",
+      "held_by": [
+        "JOINTDEC",
+        "Q-JOINT"
+      ],
+      "roi": "One shared procedure can secure Activation after either AUTO station award without risking a third entrant.",
+      "alternative": "Use one solo finish and separate Park if the partner pair is unstable.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Alliance scenario replacing one Engaged plus Park. Low is one Docked with partner off Community, center is 80% both Engaged and 20% both zero, high is both Engaged. Exclude RP from points.",
+      "effort_person_hours": {
+        "low": 7,
+        "plan": [
+          2,
+          1,
+          3,
+          6
+        ],
+        "high": 20,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 12,
+        "low": 6,
+        "high": 20,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 16
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          -6,
+          4,
+          8
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "held",
+      "approval_ref": null
+    },
+    {
+      "id": "L7",
+      "name": "Long mast and telescoping wrist",
+      "type": "Handling",
+      "origin": "Codex",
+      "rationale": "Replace the entire short cassette to reach over the middle pole. A straight top-cone placement leaves only 8.25 in for frame gap plus hardware beyond the pole.",
+      "claim_ids": [
+        "FITDEC",
+        "Q-FIT",
+        "HIGH",
+        "CONEREACH",
+        "POSE",
+        "SIZE",
+        "LIMIT",
+        "TARGET",
+        "OBJECT",
+        "COUNT"
+      ],
+      "citations": [
+        {
+          "pdf_page": 76,
+          "locator": "R101"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R102, R104 Fig 9-1"
+        },
+        {
+          "pdf_page": 78,
+          "locator": "R105 Fig 9-2"
+        },
+        {
+          "pdf_page": 52,
+          "locator": "G106"
+        },
+        {
+          "pdf_page": 53,
+          "locator": "G107 Fig 7-1"
+        },
+        {
+          "pdf_page": 54,
+          "locator": "Fig 7-2"
+        },
+        {
+          "pdf_page": 26,
+          "locator": "§5.5"
+        },
+        {
+          "pdf_page": 27,
+          "locator": "Figs 5-15–16"
+        },
+        {
+          "pdf_page": 36,
+          "locator": "§5.8.1 Fig 5-26"
+        },
+        {
+          "pdf_page": 37,
+          "locator": "§5.8.2 Fig 5-27"
+        },
+        {
+          "pdf_page": 51,
+          "locator": "§6.7"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        }
+      ],
+      "pdf_pages": [
+        26,
+        27,
+        36,
+        37,
+        45,
+        46,
+        51,
+        52,
+        53,
+        54,
+        76,
+        77,
+        78
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 26, 27, 36, 37, 45, 46, 51, 52, 53, 54, 76, 77, 78",
+      "requires": [
+        "L1"
+      ],
+      "conflicts": [
+        "L2"
+      ],
+      "tradeoffs": [
+        "It uses L2’s mount and stroke volume. Remove L2, L3, L5 and their dependents. A heavier top changes pitch response."
+      ],
+      "verification_checks": [
+        "Gauge the sweep at both outer targets with adjacent scores, flex and full bumpers. Stay within 48 in reach and 78 in height with measured positive margin. Complete ten clean releases per side and repeat the balance tests."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Won’t",
+      "priority_rationale": "Hold deep reach. The simple two-point Teleop premium is insufficient without a proven loaded sweep.",
+      "held_by": [
+        "FITDEC",
+        "Q-FIT"
+      ],
+      "roi": "Extra open nodes help when lower rows fill. Test before funding the longer structure and replacement presets.",
+      "alternative": "Stay at middle unless retained throughput and Link coverage beat the short lift with time to retrain.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Two isolated top chances give zero, one or two makes against two middle makes at 3 each. Replacement comparison only, with no earlier L2 credit.",
+      "effort_person_hours": {
+        "low": 65,
+        "plan": [
+          22,
+          35,
+          24,
+          19
+        ],
+        "high": 145,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 6,
+        "low": 0,
+        "high": 10,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 5
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          -6,
+          -1,
+          4
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "held",
+      "approval_ref": null
+    },
+    {
+      "id": "L8",
+      "name": "Center station AUTO branch",
+      "type": "Autonomous",
+      "origin": "Codex",
+      "rationale": "After the middle release, run a separate center approach only when the alliance has given this robot the sole AUTO station slot.",
+      "claim_ids": [
+        "AUTODEC",
+        "Q-AUTO",
+        "AUTOCHOICE",
+        "HALF",
+        "READY",
+        "CLOCK",
+        "DOCK",
+        "SETTLE",
+        "SURVEY"
+      ],
+      "citations": [
+        {
+          "pdf_page": 60,
+          "locator": "G302–303"
+        },
+        {
+          "pdf_page": 71,
+          "locator": "H309"
+        },
+        {
+          "pdf_page": 67,
+          "locator": "H301"
+        },
+        {
+          "pdf_page": 68,
+          "locator": "H301–302"
+        },
+        {
+          "pdf_page": 43,
+          "locator": "§6.1, Fig 6-1"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§6.1.2"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§§6.2–6.3"
+        },
+        {
+          "pdf_page": 42,
+          "locator": "§5.10, Table 5-3"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "§6.4.2, Table 6-2"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "§6.4 A–D and following text"
+        },
+        {
+          "pdf_page": 119,
+          "locator": "§§11.3–11.4 T301, T401"
+        }
+      ],
+      "pdf_pages": [
+        42,
+        43,
+        44,
+        45,
+        47,
+        60,
+        67,
+        68,
+        71,
+        119
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 42, 43, 44, 45, 47, 60, 67, 68, 71, 119",
+      "requires": [
+        "L5",
+        "L4"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "A slipped approach may erase a better partner assignment and leave the robot pointed away from supply."
+      ],
+      "verification_checks": [
+        "Test twenty mirrored starts per side with partners. Require zero collisions or boundary incursions through transition and a higher retained alliance total than the simple start. Exercise timeout on a late release."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Could",
+      "priority_rationale": "Hold the branch until braking and settling are proven within the window.",
+      "held_by": [
+        "AUTODEC",
+        "Q-AUTO"
+      ],
+      "roi": "It reuses the solo cue and can reduce the endgame burden. Credit only the incremental station outcome.",
+      "alternative": "Retain L5 when a partner owns the deck or the pose check fails.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Increment over L5 at unchanged retention, no alternate partner station score. Assume only Engage or zero at 10%, 50%, 80%.",
+      "effort_person_hours": {
+        "low": 15,
+        "plan": [
+          5,
+          1,
+          10,
+          9
+        ],
+        "high": 38,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 1.2,
+        "high": 9.6,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 6
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          1,
+          6,
+          10
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "held",
+      "approval_ref": null
+    },
+    {
+      "id": "L9",
+      "name": "Lock in the Double shuttle",
+      "type": "Strategy",
+      "origin": "Codex",
+      "rationale": "Compare the entire shelf-only role against the early floor role on the same traffic script. Time queue entry through low discharge for a common task.",
+      "claim_ids": [
+        "CYCLEDEC",
+        "Q-CYCLE",
+        "QUEUE",
+        "SHUTTLE",
+        "ANCHOR",
+        "SINGLE",
+        "DOUBLE",
+        "FEED"
+      ],
+      "citations": [
+        {
+          "pdf_page": 28,
+          "locator": "§5.6 Fig 5-17"
+        },
+        {
+          "pdf_page": 29,
+          "locator": "Fig 5-18"
+        },
+        {
+          "pdf_page": 30,
+          "locator": "§5.6.2 Fig 5-19"
+        },
+        {
+          "pdf_page": 31,
+          "locator": "Figs 5-20–21"
+        },
+        {
+          "pdf_page": 73,
+          "locator": "H503–506"
+        },
+        {
+          "pdf_page": 66,
+          "locator": "H110"
+        }
+      ],
+      "pdf_pages": [
+        28,
+        29,
+        30,
+        31,
+        66,
+        73
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 28, 29, 30, 31, 66, 73",
+      "requires": [
+        "L2"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Shelf congestion leaves no floor source on this configuration. Changing to E2 requires a pit change."
+      ],
+      "verification_checks": [
+        "Alternate twenty matched runs per layout. Log wait, misses, retained alliance points, partner time and station displacement. Adopt only on improved complete-role value."
+      ],
+      "team_id": "2811",
+      "concept": "late",
+      "priority": "Could",
+      "priority_rationale": "The preferred route stays open pending matched runs. L2 funds the prototype alone.",
+      "held_by": [
+        "CYCLEDEC",
+        "Q-CYCLE"
+      ],
+      "roi": "An agreed slot can cut driver search time. Evaluate all missed turns before adopting the policy.",
+      "alternative": "If waits erase gains, return to the early role or coordinate different partners between matches.",
+      "goal_metric": "Speed",
+      "goal_note": "Seconds per matched low-delivery task including recovery. Compare a 19 s floor run with shelf service. Do not infer a second scoring gain.",
+      "effort_person_hours": {
+        "low": 6,
+        "plan": [
+          1,
+          0,
+          3,
+          6
+        ],
+        "high": 18,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Speed",
+        "without": 19,
+        "low": 14,
+        "high": 26,
+        "benchmark": 2,
+        "direction": -1,
+        "unit": "seconds",
+        "with": 18
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": [
+          -20,
+          5,
+          20
+        ],
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "held",
+      "approval_ref": null
+    },
+    {
+      "id": "K1",
+      "name": "Removable cube guide",
+      "type": "Kit · first choice",
+      "origin": "Codex",
+      "rationale": "Try a shallow two-cheek insert between protected corners. Guide a single cube along the carpet without trapping, lifting or firing it.",
+      "claim_ids": [
+        "LOW",
+        "GRID",
+        "OBJECT",
+        "ARMOR",
+        "SIZE",
+        "MASS",
+        "CARE",
+        "COUNT",
+        "ONE",
+        "CHANGE"
+      ],
+      "citations": [
+        {
+          "pdf_page": 25,
+          "locator": "Figs 5-12–13"
+        },
+        {
+          "pdf_page": 26,
+          "locator": "§5.5 Fig 5-14"
+        },
+        {
+          "pdf_page": 27,
+          "locator": "Fig 5-15"
+        },
+        {
+          "pdf_page": 36,
+          "locator": "§5.8.1 Fig 5-26"
+        },
+        {
+          "pdf_page": 37,
+          "locator": "§5.8.2 Fig 5-27"
+        },
+        {
+          "pdf_page": 51,
+          "locator": "§6.7"
+        },
+        {
+          "pdf_page": 83,
+          "locator": "R401"
+        },
+        {
+          "pdf_page": 84,
+          "locator": "Fig 9-3"
+        },
+        {
+          "pdf_page": 85,
+          "locator": "R402–405 Fig 9-4"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R406"
+        },
+        {
+          "pdf_page": 76,
+          "locator": "R101"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R102, R104 Fig 9-1"
+        },
+        {
+          "pdf_page": 78,
+          "locator": "R105 Fig 9-2"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R103"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R407"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 61,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 62,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 113,
+          "locator": "I103–104"
+        },
+        {
+          "pdf_page": 114,
+          "locator": "I104–105"
+        }
+      ],
+      "pdf_pages": [
+        25,
+        26,
+        27,
+        36,
+        37,
+        45,
+        46,
+        51,
+        61,
+        62,
+        76,
+        77,
+        78,
+        83,
+        84,
+        85,
+        86,
+        113,
+        114
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 25, 26, 27, 36, 37, 45, 46, 51, 61, 62, 76, 77, 78, 83, 84, 85, 86, 113, 114",
+      "requires": [],
+      "conflicts": [],
+      "tradeoffs": [
+        "An exposed guide can snag or steer the robot. No shelf service, upper scoring or reliable cone control is assumed."
+      ],
+      "verification_checks": [
+        "Measure as-built frame perimeter, clear span, bumper support and height, hole spacing, carpet clearance, full-turn sweep, cable clearance and weight. Test the largest available cube. Require eight of ten guided single-cube scores, no tears and no contact with wheels."
+      ],
+      "team_id": "9567",
+      "concept": "early",
+      "priority": "Should",
+      "priority_rationale": "First kit experiment if a clear opening already exists. No cutting structural members or weakening bumper support.",
+      "held_by": [],
+      "roi": "A passive guide uses no new motor or control channel and gives the drive a scoring job.",
+      "alternative": "Keep the kit intact if the opening or ground clearance is inadequate. Practice alignment with existing bumpers.",
+      "goal_metric": "Scoring output",
+      "goal_note": "Two isolated bottom attempts versus no scoring duty. Assume zero, one or two makes. Recalculate against bumper-only results before accepting the effort.",
+      "effort_person_hours": {
+        "low": 6,
+        "plan": [
+          2,
+          4,
+          2,
+          3
+        ],
+        "high": 16,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 0,
+        "high": 4,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 2
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          0,
+          2,
+          4
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "K1R",
+      "name": "Retain and recheck the guide",
+      "type": "Kit · first choice",
+      "origin": "Codex",
+      "rationale": "Check wear, fastener marks and guide spacing before carrying K1 forward. Use the same insert and spares.",
+      "claim_ids": [
+        "LOW",
+        "ARMOR",
+        "COUNT",
+        "OBJECT",
+        "ONE",
+        "CHANGE"
+      ],
+      "citations": [
+        {
+          "pdf_page": 83,
+          "locator": "R401"
+        },
+        {
+          "pdf_page": 84,
+          "locator": "Fig 9-3"
+        },
+        {
+          "pdf_page": 85,
+          "locator": "R402–405 Fig 9-4"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R406"
+        },
+        {
+          "pdf_page": 45,
+          "locator": "Table 6-1"
+        },
+        {
+          "pdf_page": 46,
+          "locator": "§6.4.1"
+        },
+        {
+          "pdf_page": 36,
+          "locator": "§5.8.1 Fig 5-26"
+        },
+        {
+          "pdf_page": 37,
+          "locator": "§5.8.2 Fig 5-27"
+        },
+        {
+          "pdf_page": 51,
+          "locator": "§6.7"
+        },
+        {
+          "pdf_page": 61,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 62,
+          "locator": "G403"
+        },
+        {
+          "pdf_page": 113,
+          "locator": "I103–104"
+        },
+        {
+          "pdf_page": 114,
+          "locator": "I104–105"
+        },
+        {
+          "pdf_page": 77,
+          "locator": "R103"
+        },
+        {
+          "pdf_page": 86,
+          "locator": "R407"
+        }
+      ],
+      "pdf_pages": [
+        36,
+        37,
+        45,
+        46,
+        51,
+        61,
+        62,
+        77,
+        83,
+        84,
+        85,
+        86,
+        113,
+        114
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 36, 37, 45, 46, 51, 61, 62, 77, 83, 84, 85, 86, 113, 114",
+      "requires": [],
+      "conflicts": [],
+      "tradeoffs": [
+        "Removing the guide changes the front geometry and may affect any calibrated start."
+      ],
+      "verification_checks": [
+        "Compare the current aperture and mount witness marks to the original record. Repeat the ten-run K1 trial including a cable crossing with zero wheel interference."
+      ],
+      "team_id": "9567",
+      "concept": "late",
+      "priority": "Must",
+      "priority_rationale": "Mandatory condition for retaining enhancement one. Assume K1 was previously fitted and tested.",
+      "held_by": [],
+      "roi": "A short recheck protects practice time and avoids building a second intake.",
+      "alternative": "Remove the insert if it drifts under contact. Repeat the driving checks with bare bumpers.",
+      "goal_metric": "Reliability",
+      "goal_note": "Fault-free guide runs after service versus worn hardware, holding task and cube constant. No second scoring allocation for K1.",
+      "effort_person_hours": {
+        "low": 2,
+        "plan": [
+          1,
+          1,
+          1,
+          2
+        ],
+        "high": 8,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Reliability",
+        "without": 70,
+        "low": 65,
+        "high": 95,
+        "benchmark": 20,
+        "direction": 1,
+        "unit": "%",
+        "with": 85
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": [
+          -3,
+          8,
+          13
+        ]
+      },
+      "valuation_status": "pending",
+      "approval_ref": null
+    },
+    {
+      "id": "K2",
+      "name": "One straight mobility routine",
+      "type": "Kit · second choice",
+      "origin": "Codex",
+      "rationale": "Use a distance stop, independent timeout and no preload. Clear the rear bumper from Community and stay on the legal side through transition.",
+      "claim_ids": [
+        "Q-AUTO",
+        "AUTODEC",
+        "HALF",
+        "BASE",
+        "READY",
+        "CLOCK",
+        "INPUT",
+        "SURVEY",
+        "ABORT"
+      ],
+      "citations": [
+        {
+          "pdf_page": 60,
+          "locator": "G302–303"
+        },
+        {
+          "pdf_page": 47,
+          "locator": "Table 6-2"
+        },
+        {
+          "pdf_page": 71,
+          "locator": "H309"
+        },
+        {
+          "pdf_page": 67,
+          "locator": "H301"
+        },
+        {
+          "pdf_page": 68,
+          "locator": "H301–302"
+        },
+        {
+          "pdf_page": 43,
+          "locator": "§6.1, Fig 6-1"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§6.1.2"
+        },
+        {
+          "pdf_page": 44,
+          "locator": "§§6.2–6.3"
+        },
+        {
+          "pdf_page": 42,
+          "locator": "§5.10, Table 5-3"
+        },
+        {
+          "pdf_page": 72,
+          "locator": "H401–403, H501–502"
+        },
+        {
+          "pdf_page": 119,
+          "locator": "§§11.3–11.4 T301, T401"
+        }
+      ],
+      "pdf_pages": [
+        42,
+        43,
+        44,
+        47,
+        60,
+        67,
+        68,
+        71,
+        72,
+        119
+      ],
+      "cite": "CHARGED UP · 2023-04-11 archive · PDF pp. 42, 43, 44, 47, 60, 67, 68, 71, 72, 119",
+      "requires": [
+        "K1R"
+      ],
+      "conflicts": [],
+      "tradeoffs": [
+        "Wheel slip, battery state and guide overhang can change the stop envelope. A partner path takes precedence."
+      ],
+      "verification_checks": [
+        "Measure wheel travel per count, front and rear offsets, heading drift and worst coast on charged and depleted batteries. Require positive clearance to center and partners through transition on every run and at least eighteen full exits in twenty per side."
+      ],
+      "team_id": "9567",
+      "concept": "late",
+      "priority": "Could",
+      "priority_rationale": "Hold for repeatable stops and a reserved lane. K1R fixes the tested geometry for this variant.",
+      "held_by": [
+        "AUTODEC",
+        "Q-AUTO"
+      ],
+      "roi": "With working drive feedback, the kit may add mobility without a new mechanism.",
+      "alternative": "If feedback is missing or an added sensor exceeds the time available, retain stationary AUTO. A bare-drive variant needs separate calibration.",
+      "goal_metric": "Scoring output",
+      "goal_note": "One 3-point mobility award at 30%, 70% or 100% probability versus stationary. No preload or station points.",
+      "effort_person_hours": {
+        "low": 5,
+        "plan": [
+          1,
+          1,
+          3,
+          4
+        ],
+        "high": 15,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 0.9,
+        "high": 3,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 2.1
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          1,
+          2,
+          3
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
+      "valuation_status": "held",
+      "approval_ref": null
+    }
+  ],
+  "rules": [
+    "Use a protected drive and a single stowing face. Inspect every configuration. Check the 120 in frame perimeter, 54 in starting height, 125 lb robot limit and 48 in extension separately. Travel stowed. SIZE, MASS, STOW, CHANGE · pp. 54–55, 76–78, 86, 113–114.",
+    "Start with the whole robot in Community, off the station and fully supporting at most one preload. AUTO lasts 15 s. Stay on the legal side until Teleop, including the 3 s delay. Teleop lasts 135 s with Endgame in the last 30 s. READY, HALF, CLOCK · pp. 43–45, 60, 71.",
+    "Bottom, middle and top pay 3, 4, 6 in AUTO or 2, 3, 5 in Teleop. Close an unclaimed horizontal triple for 5 more. A fresh hybrid closer can beat an isolated top 7 to 5. Assign upper cones as well as cubes. ROW, GAP, MINIMUM · pp. 45–47.",
+    "Qualification Sustainability normally needs six Links, or five when both sides score at least three pieces each on their Co-op Grids. Activation needs 26 station points. AUTO Dock plus two final Engaged gives 8 + 20 = 28. Park adds 2 match points only. RP, BANK · pp. 47–48.",
+    "Coordinate one AUTO station path. In Teleop wait for a clear portal, take one and withdraw. Do not move into human hands. Use the free flank. Screen only in open midfield, break contact early and clear station traffic before Endgame. FEED, ONE, RELEASE, SHIELD · pp. 56–62, 73.",
+    "These are rehearsal designs with assumed resources. Test the top sweep, shared platform, whole cycles and AUTO stops before releasing held choices. The strategy guide lists the test for each proposal."
+  ]
+}
