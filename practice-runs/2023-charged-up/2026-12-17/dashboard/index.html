@@ -130,11 +130,20 @@ button.icon-button{display:inline-grid;place-items:center;width:44px;min-width:4
 .feature,.tile,.strategy-article,.stack,.stack>*{min-width:0;overflow-wrap:anywhere}
 .feature h3{flex-basis:55%}
 .feature details>summary{font-size:.92rem}
-#goal-chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
-#goal-chart section{border-left:4px solid var(--line);padding-left:.7rem}
-#goal-chart .chosen{border-color:var(--progress)}
-#goal-chart small{display:block}
-@media(max-width:680px){.results{position:static}#goal-chart{grid-template-columns:1fr}.results-content{max-height:none}.stack,.feature{grid-template-columns:minmax(0,1fr)}}
+#concept-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+#concept-cards section{border-left:4px solid var(--line);padding-left:.7rem}
+#concept-cards .chosen{border-color:var(--progress)}
+#concept-cards small{display:block}
+@media(max-width:680px){.results{position:static}#concept-cards{grid-template-columns:1fr}.results-content{max-height:none}.stack,.feature{grid-template-columns:minmax(0,1fr)}}
+#concept-cards{margin-top:.55rem}
+.chart-goal{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 9rem}
+.goal-values{flex-wrap:wrap}
+#dialog-form>.row{position:sticky;bottom:-1rem;background:var(--surface);padding:.6rem 0;border-top:1px solid var(--line)}
+#dialog{scroll-padding-bottom:5.5rem}
+#dialog-body input[type=number]{min-width:0}
+#dialog-body label,#dialog-body small{overflow-wrap:anywhere;min-width:0}
+#effort-chart{margin-bottom:.35rem}
+@media(max-width:920px){.chart-goal{grid-template-columns:minmax(0,1fr) auto}.chart-goal .goal-meter{grid-row:2;grid-column:1/-1}.chart-goal .goal-values{grid-row:1;grid-column:2}}
 </style>
 </head>
 <body>
@@ -157,15 +166,25 @@ button.icon-button{display:inline-grid;place-items:center;width:44px;min-width:4
     <div class="row setup">
       <div class="field"><label for="team">Team profile</label><select id="team"><option value="2811">2811 · StormBots</option><option value="9567">9567 · StormBreakers</option></select></div>
       <div class="field"><label for="concept">Concept</label><select id="concept"></select></div>
-      <span class="tag">Manual voting · Numeric approval pending</span>
+      <div class="field"><label for="hours">Build budget (person-hours)</label><input type="number" id="hours" min="0" max="10000" step="any" placeholder="Unset"></div>
     </div>
   </section>
   <details id="live-results" class="panel results" open>
-    <summary><h2 id="results-title">Concept comparison</h2></summary>
+    <summary><h2 id="results-title">Concept comparison</h2> <span class="tag">Provisional — Pending Mentor Approval</span></summary>
     <div class="results-content" role="region" aria-labelledby="results-title" tabindex="0">
       <div class="pad results-grid">
-        <div id="goal-chart"></div>
-        <section class="tile" aria-labelledby="effort-title"><h3 id="effort-title">Decision limits</h3><p>Jeff’s approval is pending. Build totals, weighted scores and suggested votes are disabled. A hold blocks commitment, even with votes.</p></section>
+        <section aria-labelledby="goal-chart-title">
+          <h3 id="goal-chart-title">Weighted contribution by goal</h3>
+          <ul id="goal-legend" class="row chart-legend"></ul>
+          <div id="goal-chart"></div>
+          <small>* Partial sum of known estimates. A dash means unavailable. Scenarios may overlap. Do not add these as match points.</small>
+        </section>
+        <section aria-labelledby="effort-title">
+          <h3 id="effort-title">Build effort · Person-hours</h3>
+          <div id="effort-chart"></div>
+          <small>Late work assumes the early base. Held, conflicting and blocked choices are excluded. No automatic ranking or vote suggestions.</small>
+          <div id="concept-cards"></div>
+        </section>
       </div>
     </div>
   </details>
@@ -176,7 +195,7 @@ button.icon-button{display:inline-grid;place-items:center;width:44px;min-width:4
   </details>
   <div class="layout">
     <section class="panel" aria-labelledby="goals-title">
-      <div class="panel-head"><h2 id="goals-title">Design goals</h2><p class="muted">Set weights for discussion only. Voting limits apply across both concepts for this team.</p></div>
+      <div class="panel-head"><h2 id="goals-title">Design goals</h2><p class="muted">Set weights for provisional comparisons. Voting limits apply across both concepts for this team.</p></div>
       <div class="pad">
         <div id="goals"></div>
         <button id="add-goal" class="subhead" type="button">Add goal</button>
@@ -208,7 +227,7 @@ button.icon-button{display:inline-grid;place-items:center;width:44px;min-width:4
   <div id="status" class="sr" role="status"></div>
 </main>
 <footer class="site-footer">
-  <p class="wrap muted">This is a product of Skyview Robotics' Bureau of Tactics &amp; Strategy, Vancouver, Washington, USA | Version 00.015 | Last updated <time datetime="2026-12-17T19:42-08:00">12/17/2026 19:42</time></p>
+  <p class="wrap muted">This is a product of Skyview Robotics' Bureau of Tactics &amp; Strategy, Vancouver, Washington, USA | Version 00.016 | Last updated <time datetime="2026-12-18T09:32-08:00">12/18/2026 09:32</time></p>
 </footer>
 <div id="strategy-print"></div>
 <dialog id="strategy-dialog" aria-labelledby="strategy-dialog-title">
@@ -226,7 +245,7 @@ button.icon-button{display:inline-grid;place-items:center;width:44px;min-width:4
     <p>Use the dashboard to compare robot ideas and decide where to spend your votes.</p>
     <ol class="help-steps">
       <li>Choose a team and phase. Compare roles above the shortlist. Use Include to bring in prerequisites. Select In concept to see the consequences of removal.</li>
-      <li>Adjust weights for discussion. Read each feature’s test and evidence. The published priorities stay in the guide. Use Edit to record your own priority, personal votes and the separate team tally.</li>
+      <li>Edit estimated hours and goal impacts for any feature. Blank means unknown. An asterisk marks a partial sum. Each contribution uses the sum of known points times its goal weight divided by all weights. These exploratory values can overlap. Never add them as match points. The guide retains the original estimates. Local revisions need fresh signoff. Read each feature’s test and evidence. The published priorities stay in the guide. Use Edit to record your own priority, personal votes and the separate team tally.</li>
       <li>Set a personal budget and per-item cap for both phases combined. Vote manually. Votes express interest only. Clear my votes keeps the team totals.</li>
       <li>Defer removes a feature from the concept and clears its personal votes. Restore it from Deferred. Review any missing prerequisites.</li>
       <li>Start next round archives the ballot and tallies, clears both and leaves the budget blank. Export each team separately. Import replaces the saved team in this tab.</li>
@@ -438,6 +457,38 @@ const catalog = {
       "alternative": "Use an existing legal lateral drive if a matched approach test saves time without reducing repair access.",
       "goal_metric": "Maneuverability",
       "goal_note": "Route coverage on twenty approach poses versus an untuned chassis. A pose counts only if the loaded robot stops square within one bumper width of the mark inside 10 s.",
+      "effort_person_hours": {
+        "low": 54,
+        "plan": [
+          12,
+          26,
+          16,
+          12
+        ],
+        "high": 90,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Maneuverability",
+        "without": 60,
+        "low": 65,
+        "high": 90,
+        "benchmark": 20,
+        "direction": 1,
+        "unit": "%",
+        "with": 80
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": null,
+        "Maneuverability": [
+          3,
+          10,
+          15
+        ],
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "pending",
       "approval_ref": null
     },
@@ -568,6 +619,38 @@ const catalog = {
       "alternative": "Switch to the simpler E5 if rollers damage cubes or lose repeated cable crossings. Leave cone work to partners if retention fails.",
       "goal_metric": "Scoring output",
       "goal_note": "Three fresh isolated hybrid attempts in 105 s at 2 points per make. Assume one, two or three retained deliveries versus none. No Link, AUTO or cone premium.",
+      "effort_person_hours": {
+        "low": 26,
+        "plan": [
+          7,
+          13,
+          9,
+          7
+        ],
+        "high": 52,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 2,
+        "high": 6,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 4
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          2,
+          4,
+          6
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "pending",
       "approval_ref": null
     },
@@ -676,6 +759,38 @@ const catalog = {
       "alternative": "Hold position without a preload when the intended cell is occupied or the release path is uncertain.",
       "goal_metric": "Scoring output",
       "goal_note": "One bottom AUTO piece retained with 50%, 80% or 100% probability versus no release and no later use of that cell. Compare against delayed scoring separately.",
+      "effort_person_hours": {
+        "low": 6,
+        "plan": [
+          2,
+          1,
+          4,
+          3
+        ],
+        "high": 16,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 1.5,
+        "high": 3,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 2.4
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          2,
+          2,
+          3
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "pending",
       "approval_ref": null
     },
@@ -765,6 +880,38 @@ const catalog = {
       "alternative": "Stay on offense if alliance cycle demand is high. Withdraw immediately on protected-zone or tipping risk.",
       "goal_metric": "Defense resilience",
       "goal_note": "Fraction of assigned exits completed under matched legal pressure versus no cues. No credit for denial or Park points.",
+      "effort_person_hours": {
+        "low": 6,
+        "plan": [
+          1,
+          1,
+          3,
+          5
+        ],
+        "high": 14,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Defense resilience",
+        "without": 55,
+        "low": 50,
+        "high": 80,
+        "benchmark": 20,
+        "direction": 1,
+        "unit": "%",
+        "with": 70
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": [
+          -3,
+          8,
+          13
+        ],
+        "Reliability": null
+      },
       "valuation_status": "pending",
       "approval_ref": null
     },
@@ -872,6 +1019,38 @@ const catalog = {
       "alternative": "Prefer E2 once it can carry a cube over the cable reliably.",
       "goal_metric": "Scoring output",
       "goal_note": "Two isolated bottom attempts yield zero, one or two makes versus an empty bay. Substitute for E2 and remove E3.",
+      "effort_person_hours": {
+        "low": 5,
+        "plan": [
+          2,
+          3,
+          1,
+          2
+        ],
+        "high": 13,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 0,
+        "high": 4,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 2
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          0,
+          2,
+          4
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "pending",
       "approval_ref": null
     },
@@ -967,6 +1146,38 @@ const catalog = {
       "alternative": "Keep E3 when offsets or partner assignments change.",
       "goal_metric": "Scoring output",
       "goal_note": "Increment over E3 at equal preload retention. A full exit pays 3 at assumed 30%, 70% or 90% success. Invalid if scores or partner routes change.",
+      "effort_person_hours": {
+        "low": 9,
+        "plan": [
+          3,
+          1,
+          5,
+          6
+        ],
+        "high": 24,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 0.9,
+        "high": 2.7,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 2.1
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          1,
+          2,
+          3
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "held",
       "approval_ref": null
     },
@@ -1043,6 +1254,38 @@ const catalog = {
       "alternative": "Keep both flank choices and use unclaimed floor pieces when faster.",
       "goal_metric": "Speed",
       "goal_note": "Loaded route seconds including waiting under identical demand. Compare a flexible 16 s reference with a fixed path. Do not convert speed to extra scores.",
+      "effort_person_hours": {
+        "low": 4,
+        "plan": [
+          1,
+          0,
+          2,
+          4
+        ],
+        "high": 11,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Speed",
+        "without": 16,
+        "low": 12,
+        "high": 20,
+        "benchmark": 2,
+        "direction": -1,
+        "unit": "seconds",
+        "with": 15
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": [
+          -20,
+          5,
+          20
+        ],
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "held",
       "approval_ref": null
     },
@@ -1157,6 +1400,38 @@ const catalog = {
       "alternative": "Continue the early robot if the lift cannot leave access or weight margin.",
       "goal_metric": "Reliability",
       "goal_note": "Fault-free chassis runs after a mock payload change, versus the same drive with a temporary fixture. Exclude scoring accuracy.",
+      "effort_person_hours": {
+        "low": 12,
+        "plan": [
+          4,
+          4,
+          5,
+          5
+        ],
+        "high": 30,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Reliability",
+        "without": 75,
+        "low": 70,
+        "high": 95,
+        "benchmark": 20,
+        "direction": 1,
+        "unit": "%",
+        "with": 85
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": [
+          -3,
+          5,
+          10
+        ]
+      },
       "valuation_status": "pending",
       "approval_ref": null
     },
@@ -1291,6 +1566,38 @@ const catalog = {
       "alternative": "Keep E2 if shelf waits or release failures outweigh the additional row value.",
       "goal_metric": "Scoring output",
       "goal_note": "Three isolated opportunities in the same 105 s. Compare two bottom makes with one, two or three middle makes. Fixed partner allocation and no Link change.",
+      "effort_person_hours": {
+        "low": 40,
+        "plan": [
+          13,
+          21,
+          14,
+          12
+        ],
+        "high": 85,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 4,
+        "low": 3,
+        "high": 9,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 6
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          -1,
+          2,
+          5
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "pending",
       "approval_ref": null
     },
@@ -1397,6 +1704,38 @@ const catalog = {
       "alternative": "Use visual marks alone if acquisition delay outweighs the correction.",
       "goal_metric": "Maneuverability",
       "goal_note": "Percentage of a fixed set of approach poses reached within 8 s versus marks alone. No conversion to extra makes.",
+      "effort_person_hours": {
+        "low": 12,
+        "plan": [
+          4,
+          3,
+          7,
+          6
+        ],
+        "high": 32,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Maneuverability",
+        "without": 65,
+        "low": 60,
+        "high": 90,
+        "benchmark": 20,
+        "direction": 1,
+        "unit": "%",
+        "with": 80
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": null,
+        "Maneuverability": [
+          -3,
+          8,
+          13
+        ],
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "pending",
       "approval_ref": null
     },
@@ -1472,6 +1811,38 @@ const catalog = {
       "alternative": "Choose Park if safe arrival plus settling exceeds time left or another robot is committed.",
       "goal_metric": "Scoring output",
       "goal_note": "Compare certain Park with solo Engage or zero at 20%, 60%, 90% chance, no displaced cycle or partner change. Dock-only outcomes need a new calculation.",
+      "effort_person_hours": {
+        "low": 8,
+        "plan": [
+          2,
+          2,
+          4,
+          6
+        ],
+        "high": 22,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 2,
+        "low": 2,
+        "high": 9,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 6
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          0,
+          4,
+          7
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "pending",
       "approval_ref": null
     },
@@ -1580,6 +1951,38 @@ const catalog = {
       "alternative": "Choose the low preset if retained middle success falls below three quarters of low success at equal risk.",
       "goal_metric": "Scoring output",
       "goal_note": "At 4 per middle make assume 40%, 80%, 100% retention versus a 3-point low release at 80%. No extra mobility credit.",
+      "effort_person_hours": {
+        "low": 6,
+        "plan": [
+          2,
+          1,
+          3,
+          4
+        ],
+        "high": 16,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 2.4,
+        "low": 1.6,
+        "high": 4,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 3.2
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          -1,
+          1,
+          2
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "pending",
       "approval_ref": null
     },
@@ -1657,6 +2060,38 @@ const catalog = {
       "alternative": "Use one solo finish and separate Park if the partner pair is unstable.",
       "goal_metric": "Scoring output",
       "goal_note": "Alliance scenario replacing one Engaged plus Park. Low is one Docked with partner off Community, center is 80% both Engaged and 20% both zero, high is both Engaged. Exclude RP from points.",
+      "effort_person_hours": {
+        "low": 7,
+        "plan": [
+          2,
+          1,
+          3,
+          6
+        ],
+        "high": 20,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 12,
+        "low": 6,
+        "high": 20,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 16
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          -6,
+          4,
+          8
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "held",
       "approval_ref": null
     },
@@ -1772,6 +2207,38 @@ const catalog = {
       "alternative": "Stay at middle unless retained throughput and Link coverage beat the short lift with time to retrain.",
       "goal_metric": "Scoring output",
       "goal_note": "Two isolated top chances give zero, one or two makes against two middle makes at 3 each. Replacement comparison only, with no earlier L2 credit.",
+      "effort_person_hours": {
+        "low": 65,
+        "plan": [
+          22,
+          35,
+          24,
+          19
+        ],
+        "high": 145,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 6,
+        "low": 0,
+        "high": 10,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 5
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          -6,
+          -1,
+          4
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "held",
       "approval_ref": null
     },
@@ -1874,6 +2341,38 @@ const catalog = {
       "alternative": "Retain L5 when a partner owns the deck or the pose check fails.",
       "goal_metric": "Scoring output",
       "goal_note": "Increment over L5 at unchanged retention, no alternate partner station score. Assume only Engage or zero at 10%, 50%, 80%.",
+      "effort_person_hours": {
+        "low": 15,
+        "plan": [
+          5,
+          1,
+          10,
+          9
+        ],
+        "high": 38,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 1.2,
+        "high": 9.6,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 6
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          1,
+          6,
+          10
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "held",
       "approval_ref": null
     },
@@ -1950,6 +2449,38 @@ const catalog = {
       "alternative": "If waits erase gains, return to the early role or coordinate different partners between matches.",
       "goal_metric": "Speed",
       "goal_note": "Seconds per matched low-delivery task including recovery. Compare a 19 s floor run with shelf service. Do not infer a second scoring gain.",
+      "effort_person_hours": {
+        "low": 6,
+        "plan": [
+          1,
+          0,
+          3,
+          6
+        ],
+        "high": 18,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Speed",
+        "without": 19,
+        "low": 14,
+        "high": 26,
+        "benchmark": 2,
+        "direction": -1,
+        "unit": "seconds",
+        "with": 18
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": [
+          -20,
+          5,
+          20
+        ],
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "held",
       "approval_ref": null
     },
@@ -2096,6 +2627,38 @@ const catalog = {
       "alternative": "Keep the kit intact if the opening or ground clearance is inadequate. Practice alignment with existing bumpers.",
       "goal_metric": "Scoring output",
       "goal_note": "Two isolated bottom attempts versus no scoring duty. Assume zero, one or two makes. Recalculate against bumper-only results before accepting the effort.",
+      "effort_person_hours": {
+        "low": 6,
+        "plan": [
+          2,
+          4,
+          2,
+          3
+        ],
+        "high": 16,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 0,
+        "high": 4,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 2
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          0,
+          2,
+          4
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "pending",
       "approval_ref": null
     },
@@ -2209,6 +2772,38 @@ const catalog = {
       "alternative": "Remove the insert if it drifts under contact. Repeat the driving checks with bare bumpers.",
       "goal_metric": "Reliability",
       "goal_note": "Fault-free guide runs after service versus worn hardware, holding task and cube constant. No second scoring allocation for K1.",
+      "effort_person_hours": {
+        "low": 2,
+        "plan": [
+          1,
+          1,
+          1,
+          2
+        ],
+        "high": 8,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Reliability",
+        "without": 70,
+        "low": 65,
+        "high": 95,
+        "benchmark": 20,
+        "direction": 1,
+        "unit": "%",
+        "with": 85
+      },
+      "goal_impacts": {
+        "Scoring output": null,
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": [
+          -3,
+          8,
+          13
+        ]
+      },
       "valuation_status": "pending",
       "approval_ref": null
     },
@@ -2310,6 +2905,38 @@ const catalog = {
       "alternative": "If feedback is missing or an added sensor exceeds the time available, retain stationary AUTO. A bare-drive variant needs separate calibration.",
       "goal_metric": "Scoring output",
       "goal_note": "One 3-point mobility award at 30%, 70% or 100% probability versus stationary. No preload or station points.",
+      "effort_person_hours": {
+        "low": 5,
+        "plan": [
+          1,
+          1,
+          3,
+          4
+        ],
+        "high": 15,
+        "unit": "person-hours"
+      },
+      "scenario": {
+        "goal": "Scoring output",
+        "without": 0,
+        "low": 0.9,
+        "high": 3,
+        "benchmark": 10,
+        "direction": 1,
+        "unit": "expected match points",
+        "with": 2.1
+      },
+      "goal_impacts": {
+        "Scoring output": [
+          1,
+          2,
+          3
+        ],
+        "Speed": null,
+        "Maneuverability": null,
+        "Defense resilience": null,
+        "Reliability": null
+      },
       "valuation_status": "held",
       "approval_ref": null
     }
@@ -2327,13 +2954,169 @@ const seed = new Map(catalog.features.map(f=>[f.id,f]));
 const phases = ['early','late'];
 const labels = ids => ids.length ? ids.join(', ') : 'None';
 const roles = (team,index) => catalog.concepts.find(c => c.team_id===team && c.concept===phases[index]);
+function chartTrack(value, scale, {comparison = false, budget} = {}) {
+  const track = element('div',undefined,'chart-track');
+  track.setAttribute('aria-hidden','true');
+  const width = value / scale * 100;
+  if (width > 0) {
+    const fill = element('span',undefined,'chart-fill' + (comparison ? ' compare' : ''));
+    fill.style.width = width + '%';
+    fill.style.left = '0';
+    track.append(fill);
+  }
+  if (budget !== undefined) {
+    const marker = element('span',undefined,'budget-mark');
+    marker.style.left = Math.min(100,budget / scale * 100) + '%';
+    track.append(marker);
+  }
+  return track;
+}
+
+// The embedded catalog is the authority for the original inputs and approval.
+function catalogValues(ref, goals) {
+  const hours=ref?.effort_person_hours?.plan;
+  return {
+    hours: Array.isArray(hours) ? hours.reduce((sum,n)=>sum+n,0) : hours ?? null,
+    impacts: Object.fromEntries(goals.map(g=>{
+      const i=catalog.goals.findIndex((_,index)=>g.id==='g'+index);
+      const value=i<0 ? null : ref?.goal_impacts[catalog.goals[i]];
+      return [g.id,Array.isArray(value) ? value[1] : value ?? null];
+    }))
+  };
+}
+function valuation(ref, goals) {
+  const signed=ref?.valuation_status==='approved' && ref.approval_ref && !ref.held_by.length;
+  return {...catalogValues(ref,goals),revised:false,
+    approved_snapshot:signed ? {approval_ref:ref.approval_ref,...catalogValues(ref,originalGoals())} : null,
+    valuation_status:ref?.held_by.length ? 'held' : signed ? 'approved' : 'pending',
+    approval_ref:signed ? ref.approval_ref : null};
+}
+function originalGoals(){
+  return catalog.goals.map((name,i)=>({name,id:'g'+i,weight:5,floor:0}));
+}
+function revise(item){
+  item.revised=true;
+  item.approval_ref=null;
+  if(item.valuation_status!=='held') item.valuation_status='pending';
+}
+function statusLabel(item){
+  if(item?.valuation_status==='held')return 'On hold · '+labels(seed.get(item.id).held_by);
+  return item?.valuation_status==='approved' ? 'Approved · '+item.approval_ref : 'Pending approval';
+}
+function originalEstimate(ref){
+  const values=catalogValues(ref,originalGoals());
+  const range=ref.effort_person_hours;
+  const parts=catalog.goals.map((name,i)=>{
+    const v=ref.goal_impacts[name];
+    return name+' '+(Array.isArray(v) ? v[1]+' ['+v[0]+', '+v[2]+']' : v??'unknown');
+  });
+  return 'Original '+ref.valuation_status+' estimate · '+(values.hours??'unknown')+' person-hours'+
+    (range?.low!=null && range?.high!=null?' ['+range.low+', '+range.high+']':'')+
+    (ref.approval_ref?' · '+ref.approval_ref:'')+'. '+parts.join(' · ');
+}
+// These previews never feed an ordering, ballot or automatic allocation.
+function preview(ids){
+  const items=ids.map(feature);
+  const usable=new Set(items.filter(f=>!f.deferred && f.valuation_status!=='held' &&
+    !f.conflicts.some(id=>ids.includes(id))).map(f=>f.id));
+  let count;
+  do {
+    count=usable.size;
+    for(const f of items) if(f.requires.some(id=>!usable.has(id)))usable.delete(f.id);
+  } while(usable.size!==count);
+  const included=items.filter(f=>usable.has(f.id));
+  function subtotal(get){
+    const known=included.map(get).filter(Number.isFinite);
+    return {value:known.length ? known.reduce((a,b)=>a+b,0) : null, known:known.length};
+  }
+  const goals=Object.fromEntries(state.goals.map(g=>[g.id,subtotal(f=>f.impacts[g.id])]));
+  const effort=subtotal(f=>f.hours);
+  return {goals,effort,usable,excluded:ids.filter(id=>!usable.has(id))};
+}
+function previewWarnings(result){
+  const warnings=[];
+  if(result.excluded.length) warnings.push('Excluded from preview · '+labels(result.excluded));
+  if(state.hours!==null && result.effort.value>state.hours)
+    warnings.push('Known effort exceeds budget by '+(result.effort.value-state.hours)+' h.');
+  for(const g of state.goals){
+    const value=result.goals[g.id];
+    if(!g.floor)continue;
+    if(value.value===null || value.known!==result.usable.size)
+      warnings.push(g.name+' minimum needs complete estimates.');
+    else if(value.value<g.floor) warnings.push(g.name+' is below the '+g.floor+' point minimum.');
+  }
+  return warnings;
+}
+function renderCharts(){
+  const pair=[current(),state.concepts[1-state.active]].map(c=>({name:c.name,...preview(c.ids)}));
+  const weight=state.goals.reduce((sum,g)=>sum+g.weight,0);
+  const contribution=(result,g)=>{
+    const v=result.goals[g.id].value;
+    return v===null || !weight ? null : v*g.weight/weight;
+  };
+  const values=pair.flatMap(result=>state.goals.map(g=>contribution(result,g))).filter(Number.isFinite);
+  const centered=values.some(v=>v<0);
+  const scale=Math.max(5,Math.ceil(Math.max(0,...values.map(Math.abs))/5)*5);
+  const zero=centered?50:0;
+  const pos=n=>zero+n/scale*(100-zero);
+  const names=['A','B'];
+  $('goal-legend').replaceChildren(...pair.map((result,i)=>{
+    const key=element('li');
+    const swatch=element('span',undefined,'chart-swatch'+(i?' compare':''));
+    key.append(swatch,element('span',names[i]+' · '+result.name));
+    return key;
+  }));
+  $('goal-chart').replaceChildren(...state.goals.map(g=>{
+    const group=element('div',undefined,'chart-goal');
+    group.dataset.goal=g.id;
+    const track=element('div',undefined,'chart-track goal-meter'+(centered?' diverging':''));
+    track.setAttribute('aria-hidden','true');
+    const readout=element('div',undefined,'goal-values');
+    pair.forEach((result,i)=>{
+      const v=contribution(result,g);
+      const {known}=result.goals[g.id];
+      const partial=known<result.usable.size;
+      const points=v===null?'—':v.toFixed(1)+(partial?'*':'');
+      const value=element('span',names[i]+' '+points,'value');
+      const description=result.name+' · '+(v===null?'Unavailable':points+' weighted points')+
+        ' · '+known+' of '+result.usable.size+' estimates entered';
+      value.title=description;
+      value.append(element('span',' '+description,'sr'));
+      readout.append(value);
+      if(v===null)return;
+      const mark=element('span',undefined,i?'goal-marker':'chart-fill');
+      mark.style.left=(i?pos(v):Math.min(zero,pos(v)))+'%';
+      if(!i){
+        mark.style.width=Math.abs(pos(v)-zero)+'%';
+        const t=Math.max(0,v/scale);
+        const a=t<=.5?'low':'mid', b=t<=.5?'mid':'high';
+        const mix=(t<=.5?2*t:2*t-1)*100;
+        mark.style.setProperty('--meter-color','color-mix(in srgb, var(--meter-'+a+'), var(--meter-'+b+') '+mix+'%)');
+      }
+      track.append(mark);
+    });
+    group.append(element('h4',g.name),track,readout);
+    return group;
+  }));
+  const hourScale=Math.max(1,state.hours,...pair.map(r=>r.effort.value));
+  $('effort-chart').replaceChildren(...pair.map((r,i)=>{
+    const row=element('div',undefined,'cost-row chart-note');
+    const h=r.effort.value;
+    const text=h===null?'unknown':h+' h'+(r.effort.known<r.usable.size?'*':'');
+    row.append(element('p',names[i]+' · '+r.name+' · '+text,'value'));
+    if(h!==null)row.append(chartTrack(h,hourScale,{comparison:!!i,budget:state.hours??undefined}));
+    if(r.excluded.length)row.append(element('small','Excluded · '+labels(r.excluded)));
+    return row;
+  }));
+}
+
 function initialState(team) {
   const features = catalog.features.filter(f => f.team_id===team).map(f=>({
     id:f.id, name:f.name, family:f.type, phase:f.concept, priority:f.priority, origin:f.origin,
-    requires:f.requires, conflicts:f.conflicts, reason:f.rationale, deferred:false, tally:0, note:''
+    ...valuation(f,originalGoals()), requires:[...f.requires], conflicts:[...f.conflicts], reason:f.rationale, deferred:false, tally:0, note:''
   }));
-  return {version:3,run:catalog.run_id,release:catalog.release,team,budget:null,cap:2,rounds:[],
-    goals:catalog.goals.map((name,i)=>({name,id:'g'+i,weight:5})),features,active:0,votes:{},
+  return {version:4,hours:null,run:catalog.run_id,release:catalog.release,team,budget:null,cap:2,rounds:[],
+    goals:originalGoals(),features,active:0,votes:{},
     concepts:seasonConceptNames.map((name,i)=>({name,ids:[...roles(team,i).selected]})),history:[]};
 }
 function candidates(){return state.features.filter(f=>f.phase===phases[state.active]);}
@@ -2342,7 +3125,7 @@ function notes(f) {
   return [f.priority_rationale, f.roi, f.tradeoffs.join(' '), f.alternative,
     'Acceptance test — '+f.verification_checks.join(' '),
     'Requires '+labels(f.requires)+' · Conflicts '+labels(f.conflicts)+' · Holds '+labels(f.held_by),
-    'Goal impacts (pending) — '+f.goal_metric+'. '+f.goal_note,
+    originalEstimate(f), 'Goal impacts — '+f.goal_metric+'. '+f.goal_note,
     'Evidence — '+f.claim_ids.join(', ')+' · '+f.cite];
 }
 function guide(){
@@ -2423,6 +3206,7 @@ function renderGoals() {
     edit.setAttribute('aria-label','Edit goal ' + goal.name);
     header.append(label,weight,edit);
     row.append(header,slider);
+    if(goal.floor)row.append(element('small','Minimum '+goal.floor+' points'));
     target.append(row);
   }
 }
@@ -2447,9 +3231,10 @@ function renderFeatures() {
     const origin = 'Added by: ' + (item.origin === 'Codex' ? 'Codex (dashboard generation)' : item.origin);
     const ref = seed.get(item.id);
     const details = element('p',item.reason);
-    const facts = [item.id,origin,item.family,'Team votes '+item.tally];
+    const facts = [item.id,origin,item.family,statusLabel(item),item.hours===null?'Hours unknown':item.hours+' h','Team votes '+item.tally];
+    if(item.cite)facts.push(item.cite);
     if(ref && ref.priority!==item.priority) facts.push('Original priority '+ref.priority);
-    if(ref?.held_by.length) facts.push('ON HOLD · '+labels(ref.held_by));
+    if(item.revised) facts.push('Local revision');
     if(item.requires.length) facts.push('Needs '+labels(item.requires));
     if(item.conflicts.length) facts.push('Conflicts with '+labels(item.conflicts));
     const more=element('details');
@@ -2522,15 +3307,16 @@ function issuesFor(concept){
   return issues;
 }
 function renderReview(){
-  $('goal-chart').replaceChildren(...state.concepts.map((c,i)=>{
+  renderCharts();
+  $('concept-cards').replaceChildren(...state.concepts.map((c,i)=>{
     const role=roles(state.team,i);
     const el=element('section',undefined,i===state.active?'chosen':'');
-    const issues=issuesFor(c);
+    const issues=issuesFor(c).concat(previewWarnings(preview(c.ids)));
     el.append(element('h3',c.name+(i===state.active?' · Editing':'')),element('p',role.name),
       element('small',c.ids.length+' selected · '+issues.length+' flags'),element('small',labels(c.ids)));
     return el;
   }));
-  const c=current(), role=roles(state.team,state.active),issues=issuesFor(c);
+  const c=current(), role=roles(state.team,state.active),issues=issuesFor(c).concat(previewWarnings(preview(c.ids)));
   const box=$('issues');
   box.replaceChildren(element('h3',role.name),element('p',role.role),element('p',role.fallback),
     element('h3','Current selection'));
@@ -2545,6 +3331,7 @@ function renderReview(){
 }
 function renderAll() {
   $('team').value = state.team;
+  $('hours').value = state.hours??'';
 
   $('budget').value = state.budget ?? '';
   renderRounds();
@@ -2603,18 +3390,25 @@ function field(label, name, value, options = {}) {
 function openGoal(goal) {
   const form = element('div',undefined,'edit-grid');
   form.append(field('Goal name','name',goal?.name,{required:true,full:true}),
-    field('Weight (0–10)','weight',goal?.weight ?? 5,{type:'number',max:10,required:true}));
+    field('Weight (0–10)','weight',goal?.weight ?? 5,{type:'number',max:10,required:true}),
+    field('Minimum goal points (0 = none)','floor',goal?.floor ?? 0,{type:'number',max:10000,required:true}));
   if (goal && state.goals.length > 1) form.append(button('Remove goal',() => {
     state.goals = state.goals.filter(item => item.id !== goal.id);
+    for(const f of state.features){delete f.impacts[goal.id];revise(f);}
     finishDialog(() => $('add-goal').focus());
     announce(goal.name + ' removed.');
   }));
   openDialog(goal ? 'Edit design goal' : 'Add design goal',form,'Save goal',data => {
     const next = {id:goal?.id ?? newId('g'), name:data.get('name').trim(),
-      weight:+data.get('weight')};
+      weight:+data.get('weight'),floor:+data.get('floor')};
     if (!next.name) throw new Error('Enter a goal name.');
-    if (goal) Object.assign(goal,next);
-    else state.goals.push(next);
+    if (goal) {
+      if(goal.name!==next.name)state.features.forEach(revise);
+      Object.assign(goal,next);
+    } else {
+      state.goals.push(next);
+      for(const f of state.features){f.impacts[next.id]=null;revise(f);}
+    }
     finishDialog(() => $('weight-' + next.id).focus());
     announce(next.name + ' saved.');
   });
@@ -2622,38 +3416,131 @@ function openGoal(goal) {
 function openFeature(item){
   const form=element('div',undefined,'edit-grid');
   const ref=seed.get(item?.id);
+  const estimate=item??valuation(null,state.goals);
+  const status=element('p',statusLabel(item),'full tile');
+  status.setAttribute('role','status');
   form.append(field('Feature','name',item?.name,{full:true,required:true,readOnly:!!ref}),
     field('Priority','priority',item?.priority??'Could',{choices:priorities,required:true}),
     field('Added by','origin',item?.origin??'Student',{choices:item?[item.origin]:['Student','Mentor'],required:true}),
     field('My votes','myVotes',state.votes[item?.id]??0,{type:'number',max:state.cap,required:true}),
     field('Team tally','tally',item?.tally??0,{type:'number',max:10000,required:true}),
-    field('Rationale and conditions','reason',ref?[ref.rationale,...notes(ref)].join('\n\n'):item?.reason,
+    element('h3','Estimated impact on design goals','full'),status,
+    element('small','Enter signed points. Leave unknowns blank. Zero means no independent effect. Changes require mentor approval.','full'));
+  function number(label,key,value,min,max){
+    const wrap=field(label,key,value,{type:'number',min,max});
+    const input=wrap.querySelector('input');
+    input.step='any';
+    input.placeholder='Unknown';
+    input.addEventListener('input',()=>{
+      if(item?.valuation_status==='approved')status.textContent='Saving a change creates a pending revision.';
+    });
+    form.append(wrap);
+  }
+  number('Build effort (person-hours)','hours',estimate.hours,0,10000);
+  for(const goal of state.goals) number(goal.name+' (points)',goal.id,estimate.impacts[goal.id],-100,100);
+  if(ref)form.append(element('small',originalEstimate(ref),'full'));
+  form.append(field('Rationale and conditions','reason',ref?[ref.rationale,...notes(ref)].join('\n\n'):item?.reason,
       {full:true,required:true,readOnly:!!ref,multiline:true,length:5000}),
     field('Local notes','note',item?.note,{full:true,multiline:true,length:1000}));
-  form.querySelector('[name=reason]').rows=ref?10:4;
+  form.querySelector('[name=reason]').rows=ref?6:4;
+  if(!ref)form.append(field('Feature family','family',item?.family??'Local idea',{required:true}),
+    field('Manual citation or assumption','cite',item?.cite,{full:true}));
+  for(const [key,label] of [['requires','Prerequisites'],['conflicts','Conflicting choices']]){
+    const section=element('details',undefined,'full');
+    section.append(element('summary',label+' · '+labels(item?.[key]??[])));
+    for(const other of candidates().filter(f=>f!==item)){
+      const row=element('label',undefined,'field');
+      const check=element('input');
+      check.type='checkbox'; check.name=key; check.value=other.id;
+      check.checked=!!item?.[key].includes(other.id);
+      check.disabled=!!ref?.[key].includes(other.id);
+      row.append(check,document.createTextNode(other.id+' · '+other.name));
+      section.append(row);
+    }
+    form.append(section);
+  }
   openDialog(item?'Edit '+item.id:'Add feature to '+current().name,form,'Save',data=>{
     const id=item?.id??newId('f');
     const name=data.get('name').trim(), reason=data.get('reason').trim(), votes=+data.get('myVotes');
     if(!name||!reason) throw Error('Enter a feature and rationale.');
     if(votes>state.cap||totalVotes()-(state.votes[id]??0)+votes>(state.budget??0)||item?.deferred&&votes)
       throw Error('Check the personal budget, per-item cap and deferred status.');
-    const next=item??{id,origin:data.get('origin'),phase:phases[state.active],family:'Local idea',requires:[],conflicts:[],deferred:false};
-    if(!ref) Object.assign(next,{name,reason});
-    Object.assign(next,{priority:data.get('priority'),tally:+data.get('tally'),note:data.get('note').trim()});
+    const read=key=>data.get(key)===''?null:Number(data.get(key));
+    const hours=read('hours');
+    const impacts=Object.fromEntries(state.goals.map(g=>[g.id,read(g.id)]));
+    const next={...(item??{...estimate,id,origin:data.get('origin'),phase:phases[state.active],deferred:false})};
+    if(!ref) Object.assign(next,{name,reason,family:data.get('family').trim(),cite:data.get('cite').trim()});
+    const links=key=>{
+      const selected=[...(ref?.[key]??[]),...data.getAll(key)];
+      return item && item[key].length===selected.length && item[key].every(x=>selected.includes(x))
+        ? item[key] : selected;
+    };
+    const requires=links('requires'),conflicts=links('conflicts');
+    if(hours!==estimate.hours || state.goals.some(g=>impacts[g.id]!==estimate.impacts[g.id]) ||
+       (item && (requires!==item.requires || conflicts!==item.conflicts)))
+      revise(next);
+    Object.assign(next,{hours,impacts,requires,conflicts,priority:data.get('priority'),tally:+data.get('tally'),note:data.get('note').trim()});
+    const proposed=state.features.filter(f=>f.id!==id).map(f=>{
+      if(f.conflicts.includes(id)===conflicts.includes(f.id)) return f;
+      const updated={...f,conflicts:conflicts.includes(f.id)?[...f.conflicts,id]:f.conflicts.filter(x=>x!==id)};
+      revise(updated);
+      return updated;
+    });
+    checkLinks([...proposed,next]);
+    const updated=new Map(proposed.map(f=>[f.id,f]));
+    state.features=state.features.map(f=>f===item?next:updated.get(f.id));
     if(!item){state.features.push(next);resetFilters();}
     if(votes)state.votes[id]=votes; else delete state.votes[id];
     finishDialog(()=>focusFeature(id,'edit'));
-    announce(name+' saved.');
+    announce(name+' saved. '+statusLabel(next));
   });
+}
+function checkLinks(items){
+  const byId=new Map(items.map(f=>[f.id,f]));
+  const fail=()=>{throw Error('Check for cycles, missing prerequisites or conflicting requirements in this phase.');};
+  const done=new Map(), visiting=new Set();
+  function closure(f){
+    if(visiting.has(f))fail();
+    if(done.has(f))return done.get(f);
+    visiting.add(f);
+    const ids=new Set([f.id]);
+    for(const k of ['requires','conflicts']){
+      if(!Array.isArray(f[k])||new Set(f[k]).size!==f[k].length)fail();
+      for(const id of f[k]){
+        const other=byId.get(id);
+        if(!other||other===f||other.phase!==f.phase)fail();
+        if(k==='requires')for(const dep of closure(other))ids.add(dep);
+        else if(!other.conflicts.includes(f.id))fail();
+      }
+    }
+    if([...ids].some(id=>byId.get(id).conflicts.some(x=>ids.has(x))))fail();
+    visiting.delete(f); done.set(f,ids);
+    return ids;
+  }
+  items.forEach(closure);
 }
 function previewCut(item,defer){
   const affected=current().ids.map(feature).filter(f=>f.requires.includes(item.id));
   const msg=(defer?'Remove from concept, defer and clear personal votes. ':'Remove from concept. ')+
     'Direct dependents to check — '+labels(affected.map(f=>f.id))+'.';
-  openDialog(item.name,element('p',msg),defer?'Defer':'Remove',()=>{
+  const box=element('div',undefined,'stack');
+  box.append(element('p',msg));
+  if(current().ids.includes(item.id)){
+    const before=preview(current().ids),after=preview(current().ids.filter(id=>id!==item.id));
+    const show=n=>n??'unknown';
+    box.append(element('h3','Provisional — Pending Mentor Approval'),
+      element('p','Known hours · '+show(before.effort.value)+' → '+show(after.effort.value)));
+    for(const g of state.goals){
+      const a=before.goals[g.id], b=after.goals[g.id];
+      if(a.value!==b.value || a.known!==b.known)box.append(element('p',g.name+' · '+show(a.value)+' → '+show(b.value)+' known points'));
+    }
+    for(const warning of previewWarnings(after))box.append(element('p',warning,'warn'));
+  }
+  box.append(field('Decision rationale (optional)','reason','',{full:true}));
+  openDialog(item.name,box,defer?'Defer':'Remove',data=>{
     current().ids=current().ids.filter(id=>id!==item.id);
     if(defer){item.deferred=true;delete state.votes[item.id];}
-    state.history.push({item:item.name,action:defer?'Deferred':'Removed',round:roundNumber(),at:new Date().toISOString()});
+    state.history.push({item:item.name,action:defer?'Deferred':'Removed',reason:data.get('reason').trim(),round:roundNumber(),at:new Date().toISOString()});
     finishDialog(()=>focusFeature(item.id,defer?'defer':'include'));
     announce(item.name+(defer?' deferred.':' removed.'));
   });
@@ -2682,6 +3569,13 @@ $('team').addEventListener('change',event => {
   resetFilters(); renderAll();
   announce('Loaded team ' + state.team + '.');
 });
+$('hours').addEventListener('input',event=>{
+  const field=event.target;
+  if(!field.validity.valid)return;
+  state.hours=field.value===''?null:field.valueAsNumber;
+  renderReview();
+});
+$('hours').addEventListener('change',()=>{ $('hours').value=state.hours??''; });
 function refreshVoteControls() {
   for (const item of state.features) {
     const vote = $('vote-' + item.id);
@@ -2792,22 +3686,44 @@ function validate(data){
   const unique=a=>new Set(a).size===a.length;
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const check=ok=>{if(!ok)throw Error('Invalid or incompatible ballot. Check the release, team, limits and feature references.');};
-  check(data?.version===3&&data.run===catalog.run_id&&data.release===catalog.release&&['2811','9567'].includes(data.team));
+  const legacy=data?.version===3;
+  check((legacy||data?.version===4)&&data.run===catalog.run_id&&data.release===catalog.release&&['2811','9567'].includes(data.team));
   const fresh=initialState(data.team);
+  const amount=(n,min,max)=>n===null||Number.isFinite(n)&&n>=min&&n<=max;
+  if(legacy){data.hours=null;data.version=4;}
+  check(amount(data.hours,0,10000));
   const fixed=new Map(fresh.features.map(f=>[f.id,f]));
   const validLimits=r=>(r.budget===null||num(r.budget,100))&&num(r.cap,100,1);
   check(validLimits(data)&&num(data.active,1)&&array(data.concepts,2)&&data.concepts.length===2&&array(data.features)&&array(data.history,10000));
   check(array(data.goals,100)&&data.goals.length&&unique(data.goals.map(g=>g.id))&&
     data.goals.every(g=>/^g[a-z0-9]+$/.test(g.id)&&str(g.name)&&num(g.weight,10)));
+  if(legacy)for(const goal of data.goals)goal.floor=0;
+  check(data.goals.every(g=>num(g.floor,10000)));
   const all=new Map(data.features.map(f=>[f.id,f]));
   check(all.size===data.features.length&&[...fixed.keys()].every(id=>all.has(id)));
   for(const f of data.features){
     const base=fixed.get(f.id);
     check(phases.includes(f.phase)&&str(f.name)&&str(f.reason)&&str(f.note)&&str(f.family)&&priorities.includes(f.priority)&&
       typeof f.deferred==='boolean'&&num(f.tally,10000));
-    if(base)check(['name','family','phase','origin','reason','requires','conflicts'].every(k=>same(f[k],base[k])));
-    else check(/^f[a-z0-9]+$/.test(f.id)&&['Student','Mentor'].includes(f.origin)&&same(f.requires,[])&&same(f.conflicts,[]));
+    const ref=base && seed.get(f.id);
+    if(base){
+      check(['name','family','phase','origin','reason'].every(k=>same(f[k],base[k])));
+      for(const key of ['requires','conflicts'])check(base[key].every(id=>f[key].includes(id)));
+    } else check(/^f[a-z0-9]+$/.test(f.id)&&['Student','Mentor'].includes(f.origin)&&str(f.cite??''));
+    const original=valuation(ref,data.goals);
+    if(legacy)Object.assign(f,original);
+    check(amount(f.hours,0,10000) && f.impacts && !Array.isArray(f.impacts) &&
+      Object.keys(f.impacts).length===data.goals.length && data.goals.every(g=>amount(f.impacts[g.id],-100,100)));
+    check(typeof f.revised==='boolean' && same(f.approved_snapshot,original.approved_snapshot));
+    const changed=f.hours!==original.hours || data.goals.some(g=>f.impacts[g.id]!==original.impacts[g.id]);
+    const goalsChanged=data.goals.length!==catalog.goals.length ||
+      data.goals.some((g,i)=>g.id!=='g'+i || g.name!==catalog.goals[i]);
+    const linksChanged=base && (!same(f.requires,base.requires) || !same(f.conflicts,base.conflicts));
+    if(f.revised || linksChanged || (base && (changed || goalsChanged)))revise(original);
+    check(f.valuation_status===original.valuation_status && same(f.approval_ref,original.approval_ref));
+    f.revised=original.revised;
   }
+  checkLinks(data.features);
   data.concepts.forEach((c,i)=>check(c.name===seasonConceptNames[i]&&array(c.ids)&&unique(c.ids)&&c.ids.every(id=>all.get(id)?.phase===phases[i]&&!all.get(id).deferred)));
   check(data.votes&&typeof data.votes==='object'&&!Array.isArray(data.votes)&&
     Object.entries(data.votes).every(([id,n])=>all.has(id)&&!all.get(id).deferred&&num(n,data.cap,1))&&

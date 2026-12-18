@@ -79,6 +79,16 @@ The coordinator applies supported corrections and re-pins the inputs if they cha
 
 Once the reviewed checkpoint is complete, tell Codex to “Prepare the post-review handoff for this run using `kickoff/prompts/post-review.md`.” Supply the applicable team profiles and any close-match historical measurements approved for review. Jeff receives one numeric packet. Continue with the verified written briefs and strategy first, then generate and publish the dashboard from the reviewed feature catalog when the release tooling is ready.
 
+## Check a season dashboard
+
+Before distribution, follow the [functional contract](../dashboard/AGENTS.md) and record the baseline inventory and intentional differences in `dashboard-checks.md` inside the run. Install Python Playwright and Chromium in the test environment. From the repository root run the following command with the actual run path.
+
+```sh
+python3 tools/check-dashboard.py practice-runs/2023-charged-up/2026-12-17
+```
+
+The shared test opens each seeded editor and compares planning hours and all active goal inputs with the catalog. Each run supplies `check.py` and `ballot_test.py` for its own evidence, comparison, voting and approval cases. Start from the [CHARGED UP checks](../practice-runs/2023-charged-up/2026-12-17/dashboard-checks.md). A failing or skipped check blocks dashboard publication. Record the outcome in the run folder. The reviewed analysis checkpoint can ship independently.
+
 ## Terminal reference
 
 These commands manage files and check records. Codex performs the analysis and review.

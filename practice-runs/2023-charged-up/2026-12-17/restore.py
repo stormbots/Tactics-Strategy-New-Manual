@@ -22,7 +22,8 @@ dest.mkdir(parents=True)
 (dest / 'manual.pdf').write_bytes(pdf)
 for name in ['status.json', 'manifest.json', 'review-target.json', 'review.md', 'review.json',
              'analysis.md', 'evidence.json', 'robot-design-draft.md', 'features.json',
-             'numeric-review.md', 'run-report.md', 'dashboard', 'history']:
+             'numeric-review.md', 'run-report.md', 'dashboard', 'history',
+             'dashboard-checks.md', 'check.py', 'ballot_test.py']:
     item = here / name
     if item.is_dir():
         shutil.copytree(item, dest / name)

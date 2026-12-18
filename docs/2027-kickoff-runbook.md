@@ -8,7 +8,7 @@ The **unlocked 2027 FRC Game Manual is the only source for game facts, legality,
 
 After independent review, freeze the 2027 rule and calculation baseline. Then add a separately labeled benchmark appendix to the deep analysis package. Only use documented historical measurements under closely matched task, mechanism, and field conditions. Record the source, units, sample or trial conditions, matched conditions, and range. Leave out a benchmark if the conditions do not transfer. Historical measurements can inform engineering estimates that Jeff approves. They cannot establish a 2027 game fact, interpret a 2027 rule, or silently replace the frozen break-even calculations. If the comparison exposes a rule question, send it back through the manual-only review.
 
-Use team requirements prepared before kickoff as labeled design inputs after the core rules review. Apply them to priorities and concepts. The downstream stages read the reviewed deep analysis package, including its labeled appendices and the approved feature records. When new evidence changes a decision, revise the relevant upstream record and regenerate affected outputs.
+Use team requirements prepared before kickoff as labeled design inputs after the core rules review. Apply them to priorities and concepts. The downstream stages read the reviewed deep analysis package, including its labeled appendices and the full feature catalog with valuation status and holds. When new evidence changes a decision, revise the relevant upstream record and regenerate affected outputs.
 
 ## Kickoff sequence
 
@@ -25,7 +25,7 @@ Use team requirements prepared before kickoff as labeled design inputs after the
 
 ## Analysis and independent review
 
-Use one kickoff command with saved checkpoints and individually rerunnable stages. The [operator guide](../kickoff/README.md) starts from the GitHub repository, including when a student opens an empty workspace. The operator can inspect the completed analysis before triggering downstream generation. Use a separate Codex review context that checks the saved analysis directly against the manual. Save what was checked, what changed, and what remains open. Mentors address flagged issues before those findings guide design. The independent review gates the analysis. Jeff’s later numeric review gates use of design estimates.
+Use one kickoff command with saved checkpoints and individually rerunnable stages. The [operator guide](../kickoff/README.md) starts from the GitHub repository, including when a student opens an empty workspace. The operator can inspect the completed analysis before triggering downstream generation. Use a separate Codex review context that checks the saved analysis directly against the manual. Save what was checked, what changed, and what remains open. Mentors address flagged issues before those findings guide design. The independent review gates the analysis. Jeff’s later numeric review gates automated rankings and vote suggestions. Keep estimates editable and pending comparisons provisional under [the dashboard contract](../dashboard/AGENTS.md).
 
 Cover **everything that could change a robot or gameplay decision**, including field geometry and access, match flow, scoring and ranking thresholds, legal actions, robot limits, penalties, and relevant inspection rules. Keep a manual section index with coverage and reasons for exclusions. Cite exact pages and section, rule, or table identifiers. Distinguish verified rules, derived conclusions, assumptions, and unknowns.
 
@@ -38,7 +38,7 @@ Cover **everything that could change a robot or gameplay decision**, including f
 
 Before kickoff, calibrate the [valuation workbook and rubric](feature-valuation.md) with Jeff and agree on the reusable benchmarks. After the deep analysis, give Jeff **one consolidated packet**, with exceptions first. Include the manual values and citations, assumptions and matched historical measurements where applicable, formulas and worked arithmetic, ranges, and proposed feature impacts. Plan for a small number of game-day adjustments.
 
-For a new mechanic outside the rubric, propose a tightly scoped adjustment and a worked example that Jeff can critique. For instance, if one robot unlocks an alliance scoring window, show additional partner points minus the activating robot’s forgone points, and identify where the gain could be counted twice. Keep the affected score out of numeric decision support until Jeff approves the rule and inputs.
+For a new mechanic outside the rubric, propose a tightly scoped adjustment and a worked example that Jeff can critique. For instance, if one robot unlocks an alliance scoring window, show additional partner points minus the activating robot’s forgone points, and identify where the gain could be counted twice. Keep the affected score out of rankings and vote suggestions until Jeff approves the rule and inputs.
 
 ## Team-specific priorities and formats
 
@@ -48,7 +48,7 @@ For a new mechanic outside the rubric, propose a tightly scoped adjustment and a
 
 ## Release checks and rehearsal
 
-Verify that the analysis revision and source manifest are recorded, consequential claims trace back to the manual, feature IDs and relationships resolve, and the dashboard, strategy package, briefs, slides, and worksheets agree wherever they repeat a finding. Check both team concepts for incompatible combinations and ensure pending numbers cannot drive vote recommendations. Tag the public handoff so it can be retrieved exactly.
+Verify that the analysis revision and source manifest are recorded, consequential claims trace back to the manual, feature IDs and relationships resolve, and the dashboard, strategy package, briefs, slides, and worksheets agree wherever they repeat a finding. Check both team concepts for incompatible combinations and ensure pending numbers cannot drive vote recommendations. Require the dashboard contract’s baseline inventory and passing release tests before HTML publication. Tag the public handoff so it can be retrieved exactly.
 
 Before kickoff, complete **two timed student rehearsals with materially different scoring and field mechanics**. Each rehearsal must finish the independently reviewed analysis within 60 minutes and demonstrate agreement across downstream outputs. Use only the selected manual for each core rehearsal. If any downstream package needs more review at minute 60, preserve the completed analysis and publish the verified written material first.
 

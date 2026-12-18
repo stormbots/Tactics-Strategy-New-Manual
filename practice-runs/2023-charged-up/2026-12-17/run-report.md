@@ -2,6 +2,8 @@
 
 **Reviewed with holds.** The reviewed checkpoint reached GitHub in **19 min 46 s**. The fresh-clone recovery passed at **20 min 05 s**, inside the 60-minute target. All four prototype questions remain open. Manual voting is available. Numeric approval is pending.
 
+> **December 18 follow-up** · The timing and dashboard results below describe the original 00.015 rehearsal. [Version 00.016](dashboard-checks.md) restores editing and provisional comparisons. The core review and numeric approval state are unchanged.
+
 ## Source and timing
 
 Run `charged-up-2026-12-17` started at 19:16:41 America/Los_Angeles (PST, UTC−08:00). The archived [2023 manual](https://github.com/stormbots/Tactics-Strategy-New-Manual/blob/34a25086dc449499b9416cfb2526b3f4da671e6c/resources/frc/2023/2023FRCGameManual.pdf) was the only game source for the analysis and both clean reviews. The fresh clone and remote main matched `34a25086dc449499b9416cfb2526b3f4da671e6c`. Dry-run and actual branch creation succeeded during intake.

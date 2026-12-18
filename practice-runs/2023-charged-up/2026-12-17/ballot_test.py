@@ -152,6 +152,153 @@ with sync_playwright() as pw:
                 break
     assert conflicts>0
     print('PASS defer, restore, prerequisite flags and', conflicts,'conflicts and',holds,'hold warnings')
+    # The editor and provisional charts must work before numeric signoff.
+    load()
+    def field(name):
+        return loc(f'#dialog [name="{name}"]')
+    def edit(id):
+        loc('#edit-'+id).click()
+    def save():
+        loc('#confirm').click()
+        assert not loc('#dialog').is_visible(),loc('#dialog-error').text_content()
+    def meter(goal):
+        return loc(f'[data-goal="{goal}"] .goal-values').inner_text()
+    def snapshot_json():
+        return json.loads(download('#export'))
+    def reopen(snapshot):
+        load()
+        upload(snapshot)
+        assert ev('state') == snapshot
+        locked()
+
+    assert 'Provisional — Pending Mentor Approval' in loc('#results-title').locator('..').inner_text()
+    assert 'A 1.2*' in meter('g0') and 'A —' in meter('g1')
+    assert '122 h' in loc('#effort-chart').inner_text()
+    loc('#hours').fill('100')
+    assert 'exceeds budget by 22 h' in loc('#issues').inner_text()
+    loc('#weight-g0').press('Home')
+    assert 'A 0.0*' in meter('g0')
+    loc('#weight-g0').press('End')
+    assert 'A 2.0*' in meter('g0')
+    edit('E1')
+    assert 'Pending approval' in loc('#dialog').inner_text()
+    assert '54, 90' in loc('#dialog').inner_text()
+    inputs={'hours':'50.5','g0':'5','g1':'-6','g2':'','g3':'0','g4':''}
+    for key,value in inputs.items():
+        field(key).fill(value)
+    save()
+    assert '106.5 h' in loc('#effort-chart').inner_text()
+    assert 'A —' in meter('g2') and 'A -1.0*' in meter('g1')
+    assert loc('[data-goal=g1] .goal-meter').evaluate("el=>el.classList.contains('diverging')")
+    edit('E1')
+    assert all(field(k).input_value()==v for k,v in inputs.items())
+    loc('#cancel').click()
+    loc('#add-goal').click()
+    field('name').fill('Service time')
+    field('floor').fill('2')
+    save()
+    custom=ev('state.goals.at(-1).id')
+    assert 'Service time minimum needs complete estimates' in loc('#issues').inner_text()
+    for phase in ['0','1']:
+        choose('concept',phase)
+        for f in ev('candidates()'):
+            edit(f['id'])
+            assert field(custom).is_editable() and field(custom).input_value()==''
+            loc('#cancel').click()
+    choose('concept','0')
+    for origin in ('Student','Mentor'):
+        loc('#add-feature').click()
+        field('name').fill(origin+' idea')
+        field('origin').select_option(origin)
+        field('reason').fill('Practice')
+        for key,value in inputs.items():
+            assert field(key).input_value()==''
+            field(key).fill(value)
+        field(custom).fill('-3')
+        save()
+        edit(ev('state.features.at(-1).id'))
+        assert field(custom).input_value()=='-3'
+        assert field('origin').input_value()==origin
+        loc('#cancel').click()
+    assert ev('state.features[0].impacts.g3===0 && state.features[0].impacts.g2===null')
+    set_limit('budget',3)
+    va.click()
+    snap=snapshot_json()
+    reopen(snap)
+    edit('E1')
+    assert all(field(k).input_value()==v for k,v in inputs.items())
+    loc('#cancel').click()
+    assert ev('totalVotes()===1')
+    assert 'A -' in meter('g1')
+    loc('#search').fill('roller')
+    assert loc('.feature').count()==1
+    loc('#search').fill('')
+    loc('#include-E6').click()
+    assert 'E6 on hold' in loc('#issues').inner_text()
+    before=loc('#goal-chart').inner_text(),loc('#effort-chart').inner_text()
+    edit('E6')
+    assert 'Q-AUTO' in loc('#dialog').inner_text()
+    field('g0').fill('100')
+    field('hours').fill('9999')
+    save()
+    assert before==(loc('#goal-chart').inner_text(),loc('#effort-chart').inner_text())
+    assert ev("feature('E6').valuation_status==='held'")
+    loc('#vote-E6').click()
+    reopen(snapshot_json())
+    assert ev("feature('E6').impacts.g0===100 && state.votes.E6===1")
+    locked()
+    print('PASS signed, zero and blank inputs, custom goals, all origins, effort, live weights, holds and manual ballots')
+
+    # Simulate the schema of the previous, estimate-free ballot.
+    old=json.loads(json.dumps(snap))
+    old['version']=3
+    old.pop('hours')
+    for g in old['goals']:
+        g.pop('floor')
+    for f in old['features']:
+        for key in ['hours','impacts','approved_snapshot','approval_ref','valuation_status','revised','cite']:
+            f.pop(key,None)
+    load()
+    upload(old)
+    assert ev("state.version===4 && totalVotes()===1 && feature('E1').hours===66")
+    assert ev("state.features.at(-1).origin==='Mentor' && state.features.at(-1).hours===null")
+    assert ev("feature('E1').impacts[state.goals.at(-1).id]===null")
+    locked()
+
+    # Approval is supplied only by the bundled catalog. This disposable page
+    # carries a synthetic signed row and never modifies the rehearsal files.
+    html=(folder/'dashboard/index.html').read_text()
+    offset=html.index('const catalog = ')+len('const catalog = ')
+    fixture,length=json.JSONDecoder().raw_decode(html[offset:])
+    fixture['features'][0].update(valuation_status='approved',approval_ref='fixture-only')
+    signed=html[:offset]+json.dumps(fixture)+html[offset+length:]
+    page.goto('about:blank')
+    page.set_content(signed)
+    edit('E1')
+    assert 'Approved · fixture-only' in loc('#dialog').inner_text()
+    field('tally').fill('4')
+    save()
+    assert ev("feature('E1').valuation_status==='approved'")
+    edit('E1')
+    field('g2').fill('-4')
+    field('hours').fill('12')
+    save()
+    revised=snapshot_json()
+    row=revised['features'][0]
+    assert row['approval_ref'] is None and row['valuation_status']=='pending'
+    assert row['hours']==12 and row['impacts']['g2']==-4
+    assert row['approved_snapshot']['hours']==66 and row['approved_snapshot']['impacts']['g2']==10
+    assert row['approved_snapshot']['approval_ref']=='fixture-only'
+    page.goto('about:blank')
+    page.set_content(signed)
+    upload(revised)
+    assert ev('state')==revised
+    row.update(valuation_status='approved',approval_ref='fixture-only',revised=False)
+    upload(revised)
+    loc('#dialog[open]').wait_for()
+    assert ev("feature('E1').valuation_status==='pending'")
+    locked()
+    print('PASS legacy ballot migration, signed baseline retention, edit invalidation and rejected approval override')
     assert not errors and not external,(errors,external)
     locked()
     print('PASS offline file, no external requests, no script errors, suggestions locked')

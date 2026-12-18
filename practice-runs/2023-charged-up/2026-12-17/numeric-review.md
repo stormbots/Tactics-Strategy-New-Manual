@@ -39,7 +39,7 @@ Use the [repository workbook](../../../resources/templates/feature-valuation.xls
 
 ## Approval record
 
-Jeff Ahner · decision pending · date, evidence link and approved revision unset. For each team and phase, transfer the named case into a clean worksheet copy. Verify every benchmark, range, displaced action and hour split. Mark no independent effect only with a recorded reason. Resolve feasibility and obtain dated approval on Setup, Values and Features. Only rows marked Ready for dashboard can enter a future numeric release. Reopen approval after changing inputs. This offline file has no approval switch.
+Jeff Ahner · decision pending · date, evidence link and approved revision unset. For each team and phase, transfer the named case into a clean worksheet copy. Verify every benchmark, range, displaced action and hour split. Mark no independent effect only with a recorded reason. Resolve feasibility and obtain dated approval on Setup, Values and Features. Only rows marked Ready for dashboard are eligible for automated ranking or vote allocation. Pending estimates remain editable for provisional comparison. Reopen approval after changing inputs. This offline file has no approval switch.
 
 ## 2811 early · Hybrid scorer and midfield reserve
 
