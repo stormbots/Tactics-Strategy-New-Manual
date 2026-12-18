@@ -40,8 +40,7 @@ draft=read('robot-design-draft.md')
 packet=read('numeric-review.md')
 dashboard=read('dashboard/index.html')
 embedded,_=json.JSONDecoder().raw_decode(dashboard.split('const catalog = ',1)[1])
-assert embedded=={**data,'features':[{k:v for k,v in f.items() if k not in
-                    ('goal_impacts','effort_person_hours','scenario')} for f in data['features']]}
+assert embedded==data, 'Embedded catalog must preserve all estimates, including nulls and holds.'
 assert 'function recommend(' not in dashboard and 'id="apply" disabled' in dashboard
 assert data['revision']==m['revision'] and data['release']==t['analysis.md']
 assert data['approval_ref'] is None and data['valuation_status']=='pending'

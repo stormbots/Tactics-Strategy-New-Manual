@@ -20,7 +20,7 @@ Keep kickoff recommendations and rule claims distinct. FIRST's current manual, a
 
 ## Feature catalog and priorities
 
-Use the [feature valuation rubric and workbook](feature-valuation.md) to calculate numeric impact and effort estimates from cited inputs. Jeff Ahner reviews the numbers before they are used in the kickoff dashboard. Carry unresolved feature values in the written handoff until they can be reviewed.
+Use the [feature valuation rubric and workbook](feature-valuation.md) to calculate numeric impact and effort estimates from cited inputs. Follow [the dashboard contract](../dashboard/AGENTS.md). Keep proposed values editable in the dashboard and visible in the written handoff. Show labeled provisional comparisons for pending values. Require Jeff Ahner’s signoff before automated rankings and vote suggestions.
 
 Use the [Robot Design whiteboard process](robot-feature-prioritization.md) to carry kickoff recommendations into the weekend discussion and capture the results of limited-budget student voting and the resulting decisions.
 
