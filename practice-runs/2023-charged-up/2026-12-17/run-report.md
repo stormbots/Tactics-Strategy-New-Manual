@@ -60,3 +60,5 @@ The [design draft](robot-design-draft.md) assumes a reusable 2811 drive and a fu
 ## Publication
 
 The reviewed checkpoint is on `practice/charged-up-2026-12-17`. All changes are confined to this dated rehearsal folder. Production HTML and GitHub Pages remain unchanged.
+
+The complete handoff reached the branch at 19:43:40 PST, 51 s after final testing. [PR #1](https://github.com/stormbots/Tactics-Strategy-New-Manual/pull/1) opened against main at 19:43:55. GitHub reported a clean merge state with no checks or requested reviewers. At 19:44:08 a second checkout matched all 21 published files and passed the catalog and evidence checks, 28 s after the push and **27 min 27 s from intake**. These times end at remote verification before the final report commit. The linked PR records the subsequent merge state and time. No publication blocker.
